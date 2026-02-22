@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc" preserveAspectRatio="xMidYMid slice">
+  <title id="title">Jalubí - úvodní pozadí</title>
+  <desc id="desc">Zástupná ilustrace krajiny pro úvodní stránku geoportálu</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b7d7f0"/>
+      <stop offset="100%" stop-color="#e7f2fb"/>
+    </linearGradient>
+    <linearGradient id="hill1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#8db17d"/>
+      <stop offset="100%" stop-color="#6f9d67"/>
+    </linearGradient>
+    <linearGradient id="hill2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6b8e5e"/>
+      <stop offset="100%" stop-color="#4e744a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1490" cy="220" r="90" fill="#fff5bf" opacity="0.95"/>
+
+  <path d="M0 760C290 640 550 660 830 750C1090 835 1320 870 1920 710V1080H0z" fill="url(#hill1)"/>
+  <path d="M0 840C330 730 650 760 980 850C1270 930 1540 930 1920 840V1080H0z" fill="url(#hill2)"/>
+
+  <rect x="1090" y="690" width="120" height="120" fill="#d6dce5"/>
+  <polygon points="1080,695 1150,640 1225,695" fill="#a94f48"/>
+  <rect x="1118" y="738" width="28" height="72" fill="#f4f7fb"/>
+
+  <rect x="1240" y="670" width="140" height="140" fill="#d9e0e8"/>
+  <polygon points="1230,675 1310,615 1390,675" fill="#9e4a44"/>
+  <rect x="1294" y="734" width="34" height="76" fill="#f4f7fb"/>
+
+  <rect x="1420" y="700" width="110" height="110" fill="#d2dbe4"/>
+  <polygon points="1412,706 1475,654 1538,706" fill="#9f4d46"/>
+  <rect x="1452" y="752" width="24" height="58" fill="#f4f7fb"/>
+
+  <text x="1380" y="1020" text-anchor="middle" font-size="44" font-family="Segoe UI, Arial, sans-serif" fill="#ffffff" opacity="0.9">Jalubí</text>
+</svg>

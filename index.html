@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Geoportál obce Jalubí</title>
+	<style>
+		:root {
+			--panel-bg: rgba(255, 255, 255, 0.9);
+			--surface: rgba(255, 255, 255, 0.94);
+			--surface-soft: rgba(255, 255, 255, 0.88);
+			--text-main: #1f2f40;
+			--text-soft: #566b81;
+			--accent: #205f96;
+			--accent-hover: #174a77;
+			--line: rgba(31, 47, 64, 0.14);
+			--radius-lg: 20px;
+			--radius-md: 14px;
+			--shadow: 0 14px 36px rgba(8, 20, 36, 0.16);
+			--section-gap: 1.8rem;
+		}
+
+		html {
+			scroll-behavior: smooth;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			min-height: 100vh;
+			font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+			color: var(--text-main);
+			line-height: 1.5;
+			background:
+				linear-gradient(90deg,
+					rgba(255, 255, 255, 0.98) 0%,
+					rgba(255, 255, 255, 0.96) 44%,
+					rgba(255, 255, 255, 0.45) 64%,
+					rgba(255, 255, 255, 0.08) 78%,
+					rgba(255, 255, 255, 0.02) 100%),
+				url("images/jalubi-uvod.jpg") center right / cover no-repeat fixed,
+				url("images/jalubi-uvod.svg") center right / cover no-repeat fixed;
+		}
+
+		.page {
+			width: min(1120px, 100% - 2.5rem);
+			margin: 2rem auto;
+			background: var(--panel-bg);
+			border-radius: var(--radius-lg);
+			box-shadow: var(--shadow);
+			padding: 1.9rem 1.9rem 1.6rem;
+			backdrop-filter: blur(3px);
+		}
+
+		.site-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1.2rem;
+			border-bottom: 1px solid var(--line);
+			padding-bottom: 1rem;
+			margin-bottom: var(--section-gap);
+		}
+
+		.title-wrap {
+			display: flex;
+			flex-direction: column;
+			gap: 0.4rem;
+		}
+
+		h1 {
+			margin: 0;
+			font-size: clamp(1.75rem, 3vw, 2.45rem);
+			font-weight: 700;
+			line-height: 1.2;
+			letter-spacing: 0.005em;
+		}
+
+		.subtitle {
+			margin: 0;
+			color: var(--text-soft);
+			font-size: 0.98rem;
+		}
+
+		.crest {
+			width: 96px;
+			height: 96px;
+			object-fit: contain;
+			border-radius: 12px;
+			background: #ffffff;
+			border: 1px solid var(--line);
+			padding: 0.35rem;
+		}
+
+		.hero {
+			display: grid;
+			grid-template-columns: 1.25fr 1fr;
+			gap: 1rem;
+			margin-top: 0.4rem;
+		}
+
+		.card {
+			background: var(--surface);
+			border: 1px solid var(--line);
+			border-radius: var(--radius-md);
+			padding: 1.12rem;
+		}
+
+		.card h2 {
+			margin: 0 0 0.62rem;
+			font-size: 1.14rem;
+			line-height: 1.3;
+		}
+
+		.card p {
+			margin: 0 0 0.78rem;
+			line-height: 1.52;
+			color: var(--text-soft);
+		}
+
+		.button {
+			display: inline-block;
+			margin-top: 0.3rem;
+			text-decoration: none;
+			color: #fff;
+			background: var(--accent);
+			border-radius: 999px;
+			padding: 0.58rem 1.02rem;
+			font-size: 0.93rem;
+			font-weight: 600;
+			transition: background-color 0.18s ease;
+		}
+
+		.button:hover,
+		.button:focus-visible {
+			background: var(--accent-hover);
+		}
+
+		.modules {
+			margin-top: 0.85rem;
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+			gap: 0.78rem;
+		}
+
+		.section-title {
+			margin: var(--section-gap) 0 0.62rem;
+			font-size: 1.06rem;
+			font-weight: 700;
+			letter-spacing: 0.015em;
+			text-transform: uppercase;
+			color: #334a62;
+		}
+
+		.module-link {
+			display: block;
+			text-decoration: none;
+			color: var(--text-main);
+			border: 1px solid var(--line);
+			border-radius: 12px;
+			padding: 0.78rem 0.9rem;
+			background: var(--surface-soft);
+			min-height: 3.2rem;
+			display: flex;
+			align-items: center;
+			font-weight: 600;
+			transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+		}
+
+		.module-link:hover,
+		.module-link:focus-visible {
+			border-color: var(--accent);
+			background: #ffffff;
+			transform: translateY(-1px);
+		}
+
+		.quick-links {
+			margin-top: 0.78rem;
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+			gap: 0.78rem;
+		}
+
+		.quick-link {
+			display: block;
+			text-decoration: none;
+			color: var(--text-main);
+			border: 1px solid var(--line);
+			border-radius: 12px;
+			padding: 0.86rem 0.92rem;
+			background: var(--surface);
+			transition: border-color 0.2s ease, transform 0.2s ease;
+		}
+
+		.quick-link strong {
+			display: block;
+			font-size: 0.94rem;
+			margin-bottom: 0.18rem;
+		}
+
+		.quick-link span {
+			display: block;
+			font-size: 0.88rem;
+			color: var(--text-soft);
+			line-height: 1.4;
+		}
+
+		.quick-link:hover,
+		.quick-link:focus-visible {
+			border-color: var(--accent);
+			transform: translateY(-1px);
+		}
+
+		footer {
+			margin-top: 2rem;
+			border-top: 1px solid var(--line);
+			padding-top: 1.1rem;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 1.1rem;
+			font-size: 0.9rem;
+		}
+
+		.footer-title {
+			margin: 0 0 0.4rem;
+			font-size: 0.9rem;
+			text-transform: uppercase;
+			letter-spacing: 0.03em;
+			color: #2f465d;
+		}
+
+		.footer-text {
+			margin: 0.2rem 0;
+			color: var(--text-soft);
+			line-height: 1.45;
+		}
+
+		@media (max-width: 850px) {
+			.hero {
+				grid-template-columns: 1fr;
+			}
+
+			.site-header {
+				align-items: flex-start;
+			}
+
+			.crest {
+				width: 74px;
+				height: 74px;
+			}
+
+			footer {
+				grid-template-columns: 1fr;
+			}
+
+			.page {
+				width: min(1120px, 100% - 1.2rem);
+				margin: 1rem auto;
+				padding: 1rem;
+			}
+		}
+	</style>
+</head>
+<body>
+	<main class="page">
+		<header class="site-header">
+			<div class="title-wrap">
+				<h1>Geoportál obce Jalubí</h1>
+				<p class="subtitle">Vstupní stránka mapových aplikací obce</p>
+			</div>
+			<img class="crest" src="images/znak-obce-jalubi.png" alt="Znak obce Jalubí" onerror="this.onerror=null;this.src='images/znak-obce-jalubi.svg';">
+		</header>
+
+		<section class="hero">
+			<article class="card">
+				<h2>O co se jedná</h2>
+				<p>
+					Geoportál slouží jako společné místo pro přístup k mapovým tématům v obci Jalubí.
+					Uživatel zde najde přehledná data o území, infrastruktuře i rozvojových možnostech.
+				</p>
+				<a class="button" href="turistika/qgis2web_2026_02_20-16_28_56_434155/index.html">Otevřít ukázkovou mapu</a>
+			</article>
+
+			<article class="card">
+				<h2>Jak stránka funguje</h2>
+				<p>
+					Vyberte si tematickou mapu níže. Každá část geoportálu obsahuje vlastní vrstvy,
+					legendu a nástroje pro orientaci v datech.
+				</p>
+				<p>
+					Smyslem je snadná dostupnost informací pro občany, správu obce i plánování dalších kroků.
+				</p>
+			</article>
+		</section>
+
+		<h2 id="mapy" class="section-title">Tematické mapové aplikace</h2>
+		<section class="modules" aria-label="Tematické mapy">
+			<a class="module-link" href="budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>
+			<a class="module-link" href="kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>
+			<a class="module-link" href="osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Veřejné osvětlení</a>
+			<a class="module-link" href="pyrotechnika/qgis2web_2026_02_15-21_08_47_783721/index.html" target="_blank" rel="noopener noreferrer">Pyrotechnika</a>
+			<a class="module-link" href="srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>
+			<a class="module-link" href="turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistika</a>
+			<a class="module-link" href="uzemniplan/qgis2web_2026_02_15-21_31_35_912807/index.html" target="_blank" rel="noopener noreferrer">Územní plán</a>
+		</section>
+
+		<h2 id="rychle-odkazy" class="section-title">Rychlé odkazy</h2>
+		<section class="quick-links" aria-label="Rychlé odkazy">
+			<a class="quick-link" href="https://jalubi.eu" target="_blank" rel="noopener noreferrer">
+				<strong>Oficiální web obce Jalubí</strong>
+				<span>Základní informace o obci, aktuality a úřední informace.</span>
+			</a>
+			<a class="quick-link" href="https://www.jalubi.eu/urad/uredni-deska/" target="_blank" rel="noopener noreferrer">
+				<strong>Úřední deska</strong>
+				<span>Vyhlášky, oznámení a dokumenty zveřejněné obcí.</span>
+			</a>
+			<a class="quick-link" href="mailto:husek429@gmail.com">
+				<strong>Nahlášení připomínky k mapám</strong>
+				<span>Pošlete podnět ke konkrétní vrstvě nebo mapové aplikaci.</span>
+			</a>
+		</section>
+
+		<footer id="kontakt">
+			<div>
+				<h3 class="footer-title">Správa geoportálu</h3>
+				<p class="footer-text">Správce geoportálu: Martin Húsek</p>
+				<p class="footer-text">E-mail: husek429@gmail.com</p>
+			</div>
+			<div>
+				<h3 class="footer-title">Informace</h3>
+				<p class="footer-text">Geoportál slouží jako informativní nástroj pro veřejnost i správu obce.</p>
+				<p class="footer-text">Poslední aktualizace obsahu: 22. 2. 2026</p>
+			</div>
+		</footer>
+	</main>
+</body>
+</html>

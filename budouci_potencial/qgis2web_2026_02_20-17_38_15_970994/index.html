@@ -1,0 +1,1215 @@
+<!doctype html>
+<html lang="cs">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="description" content="Interaktivní mapa obce Jalubí: Budoucí potenciál.">
+        <meta name="keywords" content="mapa, Jalubí, budoucí potenciál, GIS, Leaflet, QGIS">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <style>
+        html,
+        body,
+        #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5f7;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #d7dde3;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(16, 24, 40, 0.15);
+            backdrop-filter: blur(2px);
+        }
+
+        .controls {
+            padding: 12px;
+            min-width: 230px;
+            max-width: 260px;
+        }
+
+        .controls h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .section-title {
+            margin: 12px 0 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .base-btn {
+            width: 100%;
+            border: 1px solid #cfd6de;
+            background: #ffffff;
+            color: #1f2937;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 8px;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .base-btn:hover {
+            background: #f8fafc;
+            border-color: #9cb3c9;
+        }
+
+        .base-btn.active {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .layer-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 13px;
+        }
+
+        .layer-row input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .search-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .search-input {
+            flex: 1;
+            border: 1px solid #cfd6de;
+            border-radius: 8px;
+            padding: 7px 8px;
+            font-size: 12px;
+            color: #1f2937;
+            background: #ffffff;
+        }
+
+        .search-btn {
+            border: 1px solid #1d4ed8;
+            background: #1d4ed8;
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            background: #1e40af;
+            border-color: #1e40af;
+        }
+
+        .search-status {
+            font-size: 11px;
+            color: #4b5563;
+            min-height: 16px;
+            margin-bottom: 8px;
+        }
+
+        .legend {
+            padding: 12px 14px;
+            min-width: 280px;
+            max-height: 45vh;
+            overflow: auto;
+        }
+
+        .legend h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .legend-item img {
+            width: 20px;
+            height: auto;
+            border: 1px solid #6b7280;
+            border-radius: 3px;
+            background: #fff;
+            flex-shrink: 0;
+        }
+
+        .legend-swatch {
+            width: 20px;
+            height: 14px;
+            border: 1px solid #6b7280;
+            border-radius: 3px;
+            background: #fff;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        .source-strip {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            z-index: 800;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 12px;
+            color: #1f2937;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #d7dde3;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(16, 24, 40, 0.12);
+            pointer-events: none;
+        }
+
+        .map-links {
+            padding: 10px;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .map-link {
+            display: block;
+            text-decoration: none;
+            background: #1d4ed8;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            transition: background 0.18s ease;
+        }
+
+        .map-link:visited,
+        .map-link:hover,
+        .map-link:focus,
+        .map-link:active {
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff;
+            text-decoration: none;
+        }
+
+        .map-link:hover {
+            background: #1e40af;
+        }
+
+        .measure-btn {
+            width: 100%;
+            border: 1px solid #cfd6de;
+            background: #ffffff;
+            color: #1f2937;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 8px;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .measure-btn:hover {
+            background: #f8fafc;
+            border-color: #9cb3c9;
+        }
+
+        .measure-btn.active {
+            background: #166534;
+            border-color: #166534;
+            color: #ffffff;
+        }
+
+        .measure-info {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #334155;
+            min-height: 16px;
+        }
+
+        .measure-tooltip {
+            background: rgba(255, 255, 255, 0.98);
+            color: #111827;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            font-weight: 700;
+            padding: 3px 6px;
+        }
+
+        .north-arrow {
+            width: 66px;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .north-arrow svg {
+            width: 54px;
+            height: 54px;
+        }
+
+        .leaflet-control-scale.fixed-scale-position {
+            position: absolute;
+            left: 10px;
+            bottom: 92px;
+            margin: 0 !important;
+        }
+
+        .leaflet-control-scale-line {
+            font-size: 15px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-width: 2px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 4px;
+        }
+
+        .leaflet-bottom .leaflet-control-attribution {
+            margin-bottom: 54px;
+        }
+
+        @media (max-width: 860px) {
+            .controls {
+                min-width: 210px;
+                max-width: 220px;
+                padding: 10px;
+            }
+
+            .legend {
+                min-width: 220px;
+            }
+
+            .source-strip {
+                font-size: 11px;
+                line-height: 1.35;
+            }
+
+            .leaflet-control-scale.fixed-scale-position {
+                left: 10px;
+                bottom: 92px;
+            }
+
+            .map-links {
+                min-width: 220px;
+                padding: 8px;
+            }
+        }
+        </style>
+        <title>Mapa Jalubí - Budoucí potenciál</title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <div id="source-strip" class="source-strip"></div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="data/JalubiKatastralniUzemi_0.js"></script>
+        <script src="data/PotencialAtraktivita_1.js"></script>
+        <script src="data/Stavebni_Objekty_Jalubi_2.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[49.10578300159434,17.41578570096475],[49.12900287039192,17.438522493435062]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        function pop_JalubiKatastralniUzemi_0(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ID'] !== null ? autolinker.link(String(feature.properties['ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ID_2'] !== null ? autolinker.link(String(feature.properties['ID_2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['TYPPPD_KOD'] !== null ? autolinker.link(String(feature.properties['TYPPPD_KOD']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['KATUZE_KOD'] !== null ? autolinker.link(String(feature.properties['KATUZE_KOD']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_JalubiKatastralniUzemi_0_0() {
+            return {
+                pane: 'pane_JalubiKatastralniUzemi_0',
+                opacity: 1,
+                color: 'rgba(0,0,4,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(125,139,143,0.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_JalubiKatastralniUzemi_0');
+        map.getPane('pane_JalubiKatastralniUzemi_0').style.zIndex = 400;
+        map.getPane('pane_JalubiKatastralniUzemi_0').style['mix-blend-mode'] = 'normal';
+        var layer_JalubiKatastralniUzemi_0 = new L.geoJson(json_JalubiKatastralniUzemi_0, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_JalubiKatastralniUzemi_0',
+            layerName: 'layer_JalubiKatastralniUzemi_0',
+            pane: 'pane_JalubiKatastralniUzemi_0',
+            onEachFeature: pop_JalubiKatastralniUzemi_0,
+            style: style_JalubiKatastralniUzemi_0_0,
+        });
+        bounds_group.addLayer(layer_JalubiKatastralniUzemi_0);
+        map.addLayer(layer_JalubiKatastralniUzemi_0);
+        function pop_PotencialAtraktivita_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['objectid'] !== null ? autolinker.link(String(feature.properties['objectid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Jednoznač'] !== null ? autolinker.link(String(feature.properties['Jednoznač']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Kmenové p'] !== null ? autolinker.link(String(feature.properties['Kmenové p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Poddělen�'] !== null ? autolinker.link(String(feature.properties['Poddělen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Výměra p'] !== null ? autolinker.link(String(feature.properties['Výměra p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Způsob vy'] !== null ? autolinker.link(String(feature.properties['Způsob vy']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Rozlišen�'] !== null ? autolinker.link(String(feature.properties['Rozlišen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Kód druhu'] !== null ? autolinker.link(String(feature.properties['Kód druhu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nadřazen�'] !== null ? autolinker.link(String(feature.properties['Nadřazen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Začátek'] !== null ? autolinker.link(String(feature.properties['Začátek']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Konec plat'] !== null ? autolinker.link(String(feature.properties['Konec plat']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ID transak'] !== null ? autolinker.link(String(feature.properties['ID transak']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ID řízen'] !== null ? autolinker.link(String(feature.properties['ID řízen']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Číslo pa'] !== null ? autolinker.link(String(feature.properties['Číslo pa']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Zdroj geom'] !== null ? autolinker.link(String(feature.properties['Zdroj geom']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['st_area(sh'] !== null ? autolinker.link(String(feature.properties['st_area(sh']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_PotencialAtraktivita_1_0(feature) {
+            if (feature.properties['kategorie'] >= 0.000000 && feature.properties['kategorie'] <= 1.000000 ) {
+                return {
+                pane: 'pane_PotencialAtraktivita_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(193,9,9,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['kategorie'] >= 1.000000 && feature.properties['kategorie'] <= 2.000000 ) {
+                return {
+                pane: 'pane_PotencialAtraktivita_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,132,1,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['kategorie'] >= 2.000000 && feature.properties['kategorie'] <= 3.000000 ) {
+                return {
+                pane: 'pane_PotencialAtraktivita_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,251,1,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['kategorie'] >= 3.000000 && feature.properties['kategorie'] <= 4.000000 ) {
+                return {
+                pane: 'pane_PotencialAtraktivita_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(132,255,0,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['kategorie'] >= 4.000000 && feature.properties['kategorie'] <= 5.000000 ) {
+                return {
+                pane: 'pane_PotencialAtraktivita_1',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(19,132,4,1.0)',
+                interactive: true,
+            }
+            }
+        }
+        map.createPane('pane_PotencialAtraktivita_1');
+        map.getPane('pane_PotencialAtraktivita_1').style.zIndex = 401;
+        map.getPane('pane_PotencialAtraktivita_1').style['mix-blend-mode'] = 'normal';
+        var layer_PotencialAtraktivita_1 = new L.geoJson(json_PotencialAtraktivita_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_PotencialAtraktivita_1',
+            layerName: 'layer_PotencialAtraktivita_1',
+            pane: 'pane_PotencialAtraktivita_1',
+            onEachFeature: pop_PotencialAtraktivita_1,
+            style: style_PotencialAtraktivita_1_0,
+        });
+        bounds_group.addLayer(layer_PotencialAtraktivita_1);
+        map.addLayer(layer_PotencialAtraktivita_1);
+        function pop_Stavebni_Objekty_Jalubi_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['objectid'] !== null ? autolinker.link(String(feature.properties['objectid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Kód stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Kód stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Příznak nesprávnosti'] !== null ? autolinker.link(String(feature.properties['Příznak nesprávnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Seznam čísel domovních'] !== null ? autolinker.link(String(feature.properties['Seznam čísel domovních']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Identifikační parcela'] !== null ? autolinker.link(String(feature.properties['Identifikační parcela']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Typ stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Typ stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Způsob využití'] !== null ? autolinker.link(String(feature.properties['Způsob využití']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nadřazená část obce'] !== null ? autolinker.link(String(feature.properties['Nadřazená část obce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Nadřazený MOMC'] !== null ? autolinker.link(String(feature.properties['Nadřazený MOMC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Začátek platnosti'] !== null ? autolinker.link(String(feature.properties['Začátek platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Konec platnosti'] !== null ? autolinker.link(String(feature.properties['Konec platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ID transakce v RÚIAN'] !== null ? autolinker.link(String(feature.properties['ID transakce v RÚIAN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ID návrhu změny v ISÚI'] !== null ? autolinker.link(String(feature.properties['ID návrhu změny v ISÚI']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['ID budovy v ISKN'] !== null ? autolinker.link(String(feature.properties['ID budovy v ISKN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Datum dokončení stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Datum dokončení stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Druh svislé nosné konstrukce'] !== null ? autolinker.link(String(feature.properties['Druh svislé nosné konstrukce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Obestavěný prostor v m3'] !== null ? autolinker.link(String(feature.properties['Obestavěný prostor v m3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Počet bytů u stavebního objektu s byty'] !== null ? autolinker.link(String(feature.properties['Počet bytů u stavebního objektu s byty']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Počet nadzemních a podzemních podlaží'] !== null ? autolinker.link(String(feature.properties['Počet nadzemních a podzemních podlaží']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Podlahová plocha v m2'] !== null ? autolinker.link(String(feature.properties['Podlahová plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Připojení na kanalizační síť'] !== null ? autolinker.link(String(feature.properties['Připojení na kanalizační síť']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Připojení na rozvod plynu'] !== null ? autolinker.link(String(feature.properties['Připojení na rozvod plynu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Připojení na vodovod'] !== null ? autolinker.link(String(feature.properties['Připojení na vodovod']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Vybavení výtahem'] !== null ? autolinker.link(String(feature.properties['Vybavení výtahem']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Zastavěná plocha v m2'] !== null ? autolinker.link(String(feature.properties['Zastavěná plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Způsob vytápění'] !== null ? autolinker.link(String(feature.properties['Způsob vytápění']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Zdroj geometrie'] !== null ? autolinker.link(String(feature.properties['Zdroj geometrie']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_Stavebni_Objekty_Jalubi_2_0() {
+            return {
+                pane: 'pane_Stavebni_Objekty_Jalubi_2',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0, 
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(181,53,213,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_Stavebni_Objekty_Jalubi_2');
+        map.getPane('pane_Stavebni_Objekty_Jalubi_2').style.zIndex = 402;
+        map.getPane('pane_Stavebni_Objekty_Jalubi_2').style['mix-blend-mode'] = 'normal';
+        var layer_Stavebni_Objekty_Jalubi_2 = new L.geoJson(json_Stavebni_Objekty_Jalubi_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_Stavebni_Objekty_Jalubi_2',
+            layerName: 'layer_Stavebni_Objekty_Jalubi_2',
+            pane: 'pane_Stavebni_Objekty_Jalubi_2',
+            onEachFeature: pop_Stavebni_Objekty_Jalubi_2,
+            style: style_Stavebni_Objekty_Jalubi_2_0,
+        });
+        bounds_group.addLayer(layer_Stavebni_Objekty_Jalubi_2);
+        map.addLayer(layer_Stavebni_Objekty_Jalubi_2);
+
+        var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            minZoom: 1,
+            maxZoom: 28,
+            attribution: '&copy; OpenStreetMap contributors'
+        });
+        var ortofoto = L.tileLayer.wms('https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer?', {
+            layers: '0',
+            format: 'image/jpeg',
+            transparent: false,
+            version: '1.3.0',
+            maxNativeZoom: 19,
+            maxZoom: 28,
+            attribution: '&copy; ČÚZK'
+        });
+        map.addLayer(osm);
+        var activeBase = 'osm';
+
+        var sourceStrip = document.getElementById('source-strip');
+        function updateSourceStrip() {
+            var baseText = activeBase === 'osm'
+                ? 'Podklad: OpenStreetMap'
+                : 'Podklad: Ortofoto (zdroj ČÚZK)';
+            sourceStrip.textContent = 'Zpracováno v QGIS · Webová mapa běží na Leafletu · ' + baseText;
+        }
+        updateSourceStrip();
+
+        var controls = L.control({ position: 'topleft' });
+        controls.onAdd = function() {
+            var div = L.DomUtil.create('div', 'panel controls');
+            div.innerHTML =
+                '<h3>⚙️ Ovládání mapy</h3>' +
+                '<div class="section-title">Podkladová mapa</div>' +
+                '<button class="base-btn active" id="btn-osm">🗺️ OpenStreetMap</button>' +
+                '<button class="base-btn" id="btn-ortofoto">📡 Ortofoto (ČÚZK)</button>' +
+                '<div class="section-title">Vrstvy</div>' +
+                '<label class="layer-row"><input type="checkbox" id="toggle-boundary" checked>Katastrální území</label>' +
+                '<label class="layer-row"><input type="checkbox" id="toggle-potential" checked>Potenciál atraktivita</label>' +
+                '<label class="layer-row"><input type="checkbox" id="toggle-objects" checked>Stavební objekty</label>' +
+                '<div class="section-title">Vyhledání objektu</div>' +
+                '<div class="search-row">' +
+                '<input type="text" id="search-house-number" class="search-input" placeholder="Číslo popisné (např. 703)">' +
+                '<button id="btn-search-house" class="search-btn">Najít</button>' +
+                '</div>' +
+                '<div id="search-house-status" class="search-status"></div>' +
+                '<div class="section-title">Měření</div>' +
+                '<button class="measure-btn" id="measure-distance">📏 Měření vzdálenosti</button>' +
+                '<button class="measure-btn" id="measure-area">⬠ Měření polygonu</button>' +
+                '<button class="measure-btn" id="measure-clear">🧹 Vymazat měření</button>' +
+                '<div class="measure-info" id="measure-output">Měření je vypnuté.</div>';
+            return div;
+        };
+        controls.addTo(map);
+
+        var mapLinksControl = L.control({ position: 'topright' });
+        mapLinksControl.onAdd = function() {
+            var div = L.DomUtil.create('div', 'panel map-links');
+            div.innerHTML =
+                '<a class="map-link" href="../../uzemniplan/qgis2web_2026_02_15-21_31_35_912807/index.html" target="_blank" rel="noopener noreferrer">Územní plán</a>' +
+                '<a class="map-link" href="../../pyrotechnika/qgis2web_2026_02_15-21_08_47_783721/index.html" target="_blank" rel="noopener noreferrer">Pyrotechnika</a>' +
+                '<a class="map-link" href="../../turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistická mapa</a>' +
+                '<a class="map-link" href="../../srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>' +
+                '<a class="map-link" href="../../kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>' +
+                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Pouliční osvětlení</a>' +
+                '<a class="map-link" href="../../budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>';
+            return div;
+        };
+        mapLinksControl.addTo(map);
+
+        var northArrowControl = L.control({ position: 'bottomleft' });
+        northArrowControl.onAdd = function() {
+            var div = L.DomUtil.create('div', 'panel north-arrow');
+            div.title = 'Sever';
+            div.innerHTML =
+                '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                '<circle cx="50" cy="50" r="46" fill="rgba(255,255,255,0.95)" stroke="#d0d0d0" stroke-width="1"/>' +
+                '<circle cx="50" cy="50" r="38" fill="none" stroke="#e6e6e6" stroke-width="1"/>' +
+                '<polygon points="50,8 60,50 50,46 40,50" fill="#111"/>' +
+                '<polygon points="50,92 60,50 50,54 40,50" fill="#555"/>' +
+                '<circle cx="50" cy="50" r="3" fill="#111"/>' +
+                '</svg>';
+            return div;
+        };
+        northArrowControl.addTo(map);
+
+        var legend = L.control({ position: 'bottomright' });
+        legend.onAdd = function () {
+            var div = L.DomUtil.create('div', 'panel legend');
+            div.innerHTML =
+                '<h3>Legenda</h3>' +
+                '<div class="legend-item"><img src="legend/JalubiKatastralniUzemi_0.png" alt="Katastrální území">Katastrální území</div>' +
+                '<div class="section-title" style="margin-top:8px;">Potenciál atraktivita</div>' +
+                '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Silněnevhodné0.png" alt="Silně nevhodné">Silně nevhodné</div>' +
+                '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Nevhodné1.png" alt="Nevhodné">Nevhodné</div>' +
+                '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Dostačující2.png" alt="Dostačující">Dostačující</div>' +
+                '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Vhodné3.png" alt="Vhodné">Vhodné</div>' +
+                '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Silněvhodné4.png" alt="Silně vhodné">Silně vhodné</div>' +
+                '<div class="section-title" style="margin-top:8px;">Stavební objekty</div>' +
+                '<div class="legend-item"><img src="legend/Stavebni_Objekty_Jalubi_2.png" alt="Stavební objekty">Stavební objekty</div>';
+            return div;
+        };
+        legend.addTo(map);
+
+        function setBase(layerName) {
+            var osmBtn = document.getElementById('btn-osm');
+            var ortofotoBtn = document.getElementById('btn-ortofoto');
+
+            if (layerName === 'osm') {
+                if (map.hasLayer(ortofoto)) {
+                    map.removeLayer(ortofoto);
+                }
+                if (!map.hasLayer(osm)) {
+                    map.addLayer(osm);
+                }
+                activeBase = 'osm';
+                osmBtn.classList.add('active');
+                ortofotoBtn.classList.remove('active');
+            } else {
+                if (map.hasLayer(osm)) {
+                    map.removeLayer(osm);
+                }
+                if (!map.hasLayer(ortofoto)) {
+                    map.addLayer(ortofoto);
+                }
+                activeBase = 'ortofoto';
+                ortofotoBtn.classList.add('active');
+                osmBtn.classList.remove('active');
+            }
+
+            updateSourceStrip();
+        }
+
+        document.getElementById('btn-osm').addEventListener('click', function() {
+            setBase('osm');
+        });
+
+        document.getElementById('btn-ortofoto').addEventListener('click', function() {
+            setBase('ortofoto');
+        });
+
+        document.getElementById('toggle-boundary').addEventListener('change', function(event) {
+            if (event.target.checked) {
+                if (!map.hasLayer(layer_JalubiKatastralniUzemi_0)) {
+                    map.addLayer(layer_JalubiKatastralniUzemi_0);
+                }
+            } else if (map.hasLayer(layer_JalubiKatastralniUzemi_0)) {
+                map.removeLayer(layer_JalubiKatastralniUzemi_0);
+            }
+        });
+
+        document.getElementById('toggle-potential').addEventListener('change', function(event) {
+            if (event.target.checked) {
+                if (!map.hasLayer(layer_PotencialAtraktivita_1)) {
+                    map.addLayer(layer_PotencialAtraktivita_1);
+                }
+            } else if (map.hasLayer(layer_PotencialAtraktivita_1)) {
+                map.removeLayer(layer_PotencialAtraktivita_1);
+            }
+        });
+
+        document.getElementById('toggle-objects').addEventListener('change', function(event) {
+            if (event.target.checked) {
+                if (!map.hasLayer(layer_Stavebni_Objekty_Jalubi_2)) {
+                    map.addLayer(layer_Stavebni_Objekty_Jalubi_2);
+                }
+            } else if (map.hasLayer(layer_Stavebni_Objekty_Jalubi_2)) {
+                map.removeLayer(layer_Stavebni_Objekty_Jalubi_2);
+            }
+        });
+
+        var houseNumberToLayers = {};
+
+        function normalizeHouseNumber(value) {
+            return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+        }
+
+        function splitHouseNumbers(value) {
+            var text = String(value || '').trim();
+            if (!text) {
+                return [];
+            }
+            return text.split(/[,;]+/).map(function(item) {
+                return item.trim();
+            }).filter(function(item) {
+                return item.length > 0;
+            });
+        }
+
+        function buildHouseNumberIndex() {
+            houseNumberToLayers = {};
+            layer_Stavebni_Objekty_Jalubi_2.eachLayer(function(layer) {
+                var properties = layer.feature && layer.feature.properties ? layer.feature.properties : null;
+                if (!properties) {
+                    return;
+                }
+
+                var value = properties['Seznam čísel domovních'];
+                if (value === null || value === undefined || value === '') {
+                    return;
+                }
+
+                var numbers = splitHouseNumbers(value);
+                if (numbers.length === 0) {
+                    numbers = [String(value).trim()];
+                }
+
+                numbers.forEach(function(number) {
+                    var normalized = normalizeHouseNumber(number);
+                    if (!normalized) {
+                        return;
+                    }
+                    if (!houseNumberToLayers[normalized]) {
+                        houseNumberToLayers[normalized] = [];
+                    }
+                    houseNumberToLayers[normalized].push(layer);
+                });
+            });
+        }
+
+        buildHouseNumberIndex();
+
+        function setHouseSearchStatus(message) {
+            document.getElementById('search-house-status').textContent = message;
+        }
+
+        function searchBuildingByHouseNumber() {
+            var rawQuery = document.getElementById('search-house-number').value;
+            var normalizedQuery = normalizeHouseNumber(rawQuery);
+
+            if (!normalizedQuery) {
+                setHouseSearchStatus('Zadej číslo popisné.');
+                return;
+            }
+
+            var candidateLayers = houseNumberToLayers[normalizedQuery] || [];
+            if (candidateLayers.length === 0) {
+                setHouseSearchStatus('Číslo popisné nebylo nalezeno.');
+                return;
+            }
+
+            if (!document.getElementById('toggle-objects').checked) {
+                document.getElementById('toggle-objects').checked = true;
+                if (!map.hasLayer(layer_Stavebni_Objekty_Jalubi_2)) {
+                    map.addLayer(layer_Stavebni_Objekty_Jalubi_2);
+                }
+            }
+
+            var targetLayer = candidateLayers[0];
+            if (targetLayer && targetLayer.getBounds) {
+                map.fitBounds(targetLayer.getBounds(), {padding: [24, 24], maxZoom: 21});
+            }
+            if (targetLayer && targetLayer.openPopup) {
+                targetLayer.openPopup();
+            }
+
+            setHouseSearchStatus('Nalezeno číslo popisné: ' + rawQuery + '.');
+        }
+
+        document.getElementById('btn-search-house').addEventListener('click', searchBuildingByHouseNumber);
+        document.getElementById('search-house-number').addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                searchBuildingByHouseNumber();
+            }
+        });
+
+        var measureDistanceBtn = document.getElementById('measure-distance');
+        var measureAreaBtn = document.getElementById('measure-area');
+        var measureClearBtn = document.getElementById('measure-clear');
+        var measureOutput = document.getElementById('measure-output');
+        var measureMode = 'none';
+        var measurePoints = [];
+        var measureMarkers = [];
+        var measureShape = null;
+
+        function formatDistance(meters) {
+            if (meters >= 1000) {
+                return (meters / 1000).toFixed(meters >= 10000 ? 1 : 2).replace('.', ',') + ' km';
+            }
+            return Math.round(meters) + ' m';
+        }
+
+        function totalDistance(points) {
+            var meters = 0;
+            for (var i = 1; i < points.length; i++) {
+                meters += map.distance(points[i - 1], points[i]);
+            }
+            return meters;
+        }
+
+        function polygonAreaSquareMeters(points) {
+            if (points.length < 3) {
+                return 0;
+            }
+            var earthRadius = 6378137;
+            var sum = 0;
+            for (var i = 0; i < points.length; i++) {
+                var p1 = points[i];
+                var p2 = points[(i + 1) % points.length];
+                var lon1 = p1.lng * Math.PI / 180;
+                var lon2 = p2.lng * Math.PI / 180;
+                var lat1 = p1.lat * Math.PI / 180;
+                var lat2 = p2.lat * Math.PI / 180;
+                sum += (lon2 - lon1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+            }
+            return Math.abs(sum * earthRadius * earthRadius / 2);
+        }
+
+        function formatArea(areaM2) {
+            if (areaM2 >= 1000000) {
+                return (areaM2 / 1000000).toFixed(areaM2 >= 10000000 ? 1 : 2).replace('.', ',') + ' km²';
+            }
+            if (areaM2 >= 10000) {
+                return (areaM2 / 10000).toFixed(areaM2 >= 100000 ? 1 : 2).replace('.', ',') + ' ha';
+            }
+            return Math.round(areaM2) + ' m²';
+        }
+
+        function setMeasureMode(nextMode) {
+            if (measureMode === nextMode) {
+                measureMode = 'none';
+            } else {
+                measureMode = nextMode;
+            }
+
+            measureDistanceBtn.classList.toggle('active', measureMode === 'distance');
+            measureAreaBtn.classList.toggle('active', measureMode === 'area');
+
+            if (measureMode === 'distance') {
+                measureDistanceBtn.textContent = '📏 Vzdálenost (zapnuto)';
+                measureAreaBtn.textContent = '⬠ Měření polygonu';
+                map.getContainer().style.cursor = 'crosshair';
+            } else if (measureMode === 'area') {
+                measureDistanceBtn.textContent = '📏 Měření vzdálenosti';
+                measureAreaBtn.textContent = '⬠ Polygon (zapnuto)';
+                map.getContainer().style.cursor = 'crosshair';
+            } else {
+                measureDistanceBtn.textContent = '📏 Měření vzdálenosti';
+                measureAreaBtn.textContent = '⬠ Měření polygonu';
+                map.getContainer().style.cursor = '';
+            }
+
+            redrawMeasure();
+        }
+
+        function clearMeasureLayers() {
+            if (measureShape) {
+                map.removeLayer(measureShape);
+                measureShape = null;
+            }
+            measureMarkers.forEach(function(marker) {
+                map.removeLayer(marker);
+            });
+            measureMarkers = [];
+        }
+
+        function redrawMeasure() {
+            clearMeasureLayers();
+
+            if (measurePoints.length > 0) {
+                if (measureMode === 'area' && measurePoints.length >= 3) {
+                    measureShape = L.polygon(measurePoints, {
+                        color: '#0f766e',
+                        weight: 2,
+                        opacity: 0.95,
+                        fillColor: '#0f766e',
+                        fillOpacity: 0.2
+                    }).addTo(map);
+                } else {
+                    measureShape = L.polyline(measurePoints, {
+                        color: '#0f766e',
+                        weight: 3,
+                        opacity: 0.95,
+                        dashArray: '8,6'
+                    }).addTo(map);
+                }
+
+                measurePoints.forEach(function(point) {
+                    var marker = L.circleMarker(point, {
+                        radius: 4,
+                        color: '#0f766e',
+                        weight: 2,
+                        fillColor: '#ffffff',
+                        fillOpacity: 1
+                    }).addTo(map);
+                    measureMarkers.push(marker);
+                });
+            }
+
+            if (measureMode === 'area') {
+                if (measurePoints.length >= 3 && measureMarkers.length > 0) {
+                    var area = polygonAreaSquareMeters(measurePoints);
+                    var areaLastMarker = measureMarkers[measureMarkers.length - 1];
+                    areaLastMarker.bindTooltip('Plocha: ' + formatArea(area), {
+                        permanent: true,
+                        direction: 'top',
+                        offset: [0, -8],
+                        className: 'measure-tooltip'
+                    }).openTooltip();
+                    measureOutput.textContent = 'Plocha: ' + formatArea(area) + ' (kliknutím přidáš další vrchol)';
+                } else if (measurePoints.length === 2) {
+                    measureOutput.textContent = 'Vlož ještě alespoň 1 vrchol pro výpočet plochy.';
+                } else if (measurePoints.length === 1) {
+                    measureOutput.textContent = 'První vrchol vložen, klikni na další vrchol.';
+                } else {
+                    measureOutput.textContent = 'Polygon měření zapnut. Klikni do mapy pro první vrchol.';
+                }
+            } else if (measureMode === 'distance') {
+                if (measurePoints.length >= 2 && measureMarkers.length > 0) {
+                    var dist = totalDistance(measurePoints);
+                    var lastMarker = measureMarkers[measureMarkers.length - 1];
+                    lastMarker.bindTooltip('Vzdálenost: ' + formatDistance(dist), {
+                        permanent: true,
+                        direction: 'top',
+                        offset: [0, -8],
+                        className: 'measure-tooltip'
+                    }).openTooltip();
+                    measureOutput.textContent = 'Celkem: ' + formatDistance(dist) + ' (kliknutím přidáš další bod)';
+                } else if (measurePoints.length === 1) {
+                    measureOutput.textContent = 'První bod vložen, klikni na druhý bod.';
+                } else {
+                    measureOutput.textContent = 'Měření vzdálenosti zapnuto. Klikni do mapy pro první bod.';
+                }
+            } else {
+                measureOutput.textContent = 'Měření je vypnuté.';
+            }
+        }
+
+        measureDistanceBtn.addEventListener('click', function() {
+            setMeasureMode('distance');
+        });
+
+        measureAreaBtn.addEventListener('click', function() {
+            setMeasureMode('area');
+        });
+
+        measureClearBtn.addEventListener('click', function() {
+            measurePoints = [];
+            clearMeasureLayers();
+            redrawMeasure();
+        });
+
+        map.on('click', function(event) {
+            if (measureMode === 'none') {
+                return;
+            }
+            measurePoints.push(event.latlng);
+            redrawMeasure();
+        });
+
+        var controlNode = document.querySelector('.controls');
+        var legendNode = document.querySelector('.legend');
+        var mapLinksNode = document.querySelector('.map-links');
+        var northArrowNode = document.querySelector('.north-arrow');
+        L.DomEvent.disableClickPropagation(controlNode);
+        L.DomEvent.disableScrollPropagation(controlNode);
+        L.DomEvent.disableClickPropagation(legendNode);
+        L.DomEvent.disableScrollPropagation(legendNode);
+        L.DomEvent.disableClickPropagation(mapLinksNode);
+        L.DomEvent.disableScrollPropagation(mapLinksNode);
+        L.DomEvent.disableClickPropagation(northArrowNode);
+
+        var scaleControl = L.control.scale({imperial: false, position: 'bottomleft'}).addTo(map);
+        scaleControl.getContainer().classList.add('fixed-scale-position');
+        setBounds();
+        </script>        
+    </body>
+</html>

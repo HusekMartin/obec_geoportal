@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="cs">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="description" content="Interaktivní mapa obce Jalubí: Pouliční osvětlení.">
+        <meta name="keywords" content="mapa, Jalubí, pouliční osvětlení, GIS, Leaflet, QGIS">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html,
+        body,
+        #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #f3f5f7;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #d7dde3;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(16, 24, 40, 0.15);
+            backdrop-filter: blur(2px);
+        }
+
+        .controls {
+            padding: 12px;
+            min-width: 230px;
+            max-width: 260px;
+        }
+
+        .controls h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .section-title {
+            margin: 12px 0 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .base-btn {
+            width: 100%;
+            border: 1px solid #cfd6de;
+            background: #ffffff;
+            color: #1f2937;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 8px;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .base-btn:hover {
+            background: #f8fafc;
+            border-color: #9cb3c9;
+        }
+
+        .base-btn.active {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .layer-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #374151;
+            font-size: 13px;
+        }
+
+        .layer-row input {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .count-badge {
+            margin-left: auto;
+            font-size: 12px;
+            font-weight: 700;
+            color: #1f2937;
+            background: #eef2f7;
+            border: 1px solid #d7dde3;
+            border-radius: 999px;
+            padding: 1px 7px;
+            min-width: 22px;
+            text-align: center;
+        }
+
+
+        .legend {
+            padding: 12px 14px;
+            min-width: 280px;
+            max-height: 45vh;
+            overflow: auto;
+        }
+
+        .legend h3 {
+            margin: 0 0 10px;
+            font-size: 14px;
+            color: #1f2937;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        .legend-swatch {
+            width: 20px;
+            height: 14px;
+            border: 1px solid #6b7280;
+            border-radius: 3px;
+            background: #fff;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+
+        .legend-lamp {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #6b7280;
+            display: inline-block;
+            position: relative;
+            flex-shrink: 0;
+            box-sizing: border-box;
+        }
+
+        .legend-lamp::after {
+            content: '';
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            top: 4px;
+            bottom: 4px;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+        }
+
+        .legend-lamp.type1::after {
+            background-image: url('markers/typ_1.svg');
+        }
+
+        .legend-lamp.type2::after {
+            background-image: url('markers/typ_2.svg');
+        }
+
+        .legend-lamp.type3::after {
+            background-image: url('markers/typ_3.svg');
+        }
+
+        .source-strip {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            z-index: 800;
+            padding: 8px 12px;
+            text-align: center;
+            font-size: 12px;
+            color: #1f2937;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #d7dde3;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(16, 24, 40, 0.12);
+            pointer-events: none;
+        }
+
+        .map-links {
+            padding: 10px;
+            min-width: 176px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .map-link {
+            display: block;
+            text-decoration: none;
+            background: #1d4ed8;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: center;
+            transition: background 0.18s ease;
+        }
+
+        .map-link:visited,
+        .map-link:hover,
+        .map-link:focus,
+        .map-link:active {
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff;
+            text-decoration: none;
+        }
+
+        .map-link:hover {
+            background: #1e40af;
+        }
+
+        .north-arrow {
+            width: 66px;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+        }
+
+        .north-arrow svg {
+            width: 54px;
+            height: 54px;
+        }
+
+        .leaflet-bottom.leaflet-left .leaflet-control-scale {
+            margin-left: 100px;
+            margin-bottom: -30px !important;
+        }
+
+        .leaflet-control-scale-line {
+            font-size: 15px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-width: 2px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 4px;
+        }
+
+        .leaflet-bottom .leaflet-control-attribution {
+            margin-bottom: 54px;
+        }
+
+        @media (max-width: 860px) {
+            .controls {
+                min-width: 210px;
+                max-width: 220px;
+                padding: 10px;
+            }
+
+            .legend {
+                min-width: 220px;
+            }
+
+            .source-strip {
+                font-size: 11px;
+                line-height: 1.35;
+            }
+
+            .leaflet-bottom.leaflet-left .leaflet-control-scale {
+                margin-left: 100px;
+                margin-bottom: -30px !important;
+            }
+
+            .map-links {
+                min-width: 158px;
+                padding: 8px;
+            }
+        }
+        </style>
+        <title>Mapa Jalubí - Pouliční osvětlení</title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <div id="source-strip" class="source-strip"></div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/multi-style-layer.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/JalubiKatastralniUzemi_0.js"></script>
+        <script src="data/Osvetleni_0.js"></script>
+        <script>
+        var highlightLayer;
+        function highlightFeature(e) {
+            highlightLayer = e.target;
+
+            if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
+              highlightLayer.setStyle({
+                color: 'rgba(255, 255, 0, 1.00)',
+              });
+            } else {
+              highlightLayer.setStyle({
+                fillColor: 'rgba(255, 255, 0, 1.00)',
+                fillOpacity: 1
+              });
+            }
+        }
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[49.110019543667,17.42111836626655],[49.12394599259161,17.43475508324404]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        function pop_JalubiKatastralniUzemi_0(feature, layer) {
+        }
+
+        function style_JalubiKatastralniUzemi_0_0() {
+            return {
+                pane: 'pane_JalubiKatastralniUzemi_0',
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 2.5,
+                fill: false,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_JalubiKatastralniUzemi_0');
+        map.getPane('pane_JalubiKatastralniUzemi_0').style.zIndex = 399;
+        map.getPane('pane_JalubiKatastralniUzemi_0').style['mix-blend-mode'] = 'normal';
+        var layer_JalubiKatastralniUzemi_0 = new L.geoJson(json_JalubiKatastralniUzemi_0, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_JalubiKatastralniUzemi_0',
+            layerName: 'layer_JalubiKatastralniUzemi_0',
+            pane: 'pane_JalubiKatastralniUzemi_0',
+            onEachFeature: pop_JalubiKatastralniUzemi_0,
+            style: style_JalubiKatastralniUzemi_0_0,
+        });
+        bounds_group.addLayer(layer_JalubiKatastralniUzemi_0);
+        map.addLayer(layer_JalubiKatastralniUzemi_0);
+
+        function pop_Osvetleni_0(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">Popis</th>\
+                        <td>' + (feature.properties['Popis'] !== null ? autolinker.link(String(feature.properties['Popis']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Souřadnice X SJTSK</th>\
+                        <td>' + (feature.properties['X_SJTSK'] !== null ? autolinker.link(String(feature.properties['X_SJTSK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Souřadnice Y SJTSK</th>\
+                        <td>' + (feature.properties['Y_SJTSK'] !== null ? autolinker.link(String(feature.properties['Y_SJTSK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function getTypeKey_Osvetleni_0(feature) {
+            var rawTyp = String(feature.properties['Typ'] || '').trim();
+            if (rawTyp === '1' || rawTyp === '2' || rawTyp === '3') {
+                return rawTyp;
+            }
+            var popis = String(feature.properties['Popis'] || '').trim();
+            if (popis === 'Pouliční svítidlo – sloup s venkovním vedením') return '1';
+            if (popis === 'Pouliční svítidlo – samostatný sloup') return '2';
+            if (popis === 'Pouliční svítidlo – nástěnné') return '3';
+            return '2';
+        }
+
+        function style_Osvetleni_0_0(feature) {
+            var typeKey = getTypeKey_Osvetleni_0(feature);
+            var circleByType = {
+                '1': { radius: 13.5, color: 'rgba(181,53,213,1.0)' },
+                '2': { radius: 12.5, color: 'rgba(36,152,158,1.0)' },
+                '3': { radius: 16.5, color: 'rgba(255,0,0,1.0)' }
+            };
+            var circleConfig = circleByType[typeKey] || { radius: 12.5, color: 'rgba(36,152,158,1.0)' };
+            return {
+                pane: 'pane_Osvetleni_0',
+                radius: circleConfig.radius,
+                opacity: 1,
+                color: circleConfig.color,
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 3.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,255,255,1.0)',
+                interactive: true,
+            };
+        }
+        function getIconConfig_Osvetleni_0(feature) {
+            var typeKey = getTypeKey_Osvetleni_0(feature);
+            var iconByType = {
+                '1': {
+                    iconUrl: 'markers/typ_1.svg',
+                    iconSize: [22, 22],
+                    iconAnchor: [11, 11],
+                    popupAnchor: [0, -11]
+                },
+                '2': {
+                    iconUrl: 'markers/typ_2.svg',
+                    iconSize: [22, 22],
+                    iconAnchor: [11, 11],
+                    popupAnchor: [0, -11]
+                },
+                '3': {
+                    iconUrl: 'markers/typ_3.svg',
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12],
+                    popupAnchor: [0, -12]
+                }
+            };
+            return iconByType[typeKey] || {
+                iconUrl: 'markers/typ_2.svg',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11],
+                popupAnchor: [0, -11]
+            };
+        }
+        function style_Osvetleni_0_1(feature) {
+            var iconConfig = getIconConfig_Osvetleni_0(feature);
+            return {
+                pane: 'markerPane',
+                rotationAngle: 0.0,
+                rotationOrigin: 'center center',
+                icon: L.icon({
+                    iconUrl: iconConfig.iconUrl,
+                    iconSize: iconConfig.iconSize,
+                    iconAnchor: iconConfig.iconAnchor,
+                    popupAnchor: iconConfig.popupAnchor
+                }),
+                interactive: false,
+            };
+        }
+        map.createPane('pane_Osvetleni_0');
+        map.getPane('pane_Osvetleni_0').style.zIndex = 400;
+        map.getPane('pane_Osvetleni_0').style['mix-blend-mode'] = 'normal';
+        var selectedLampTypes = {
+            '1': true,
+            '2': true,
+            '3': true
+        };
+        var layer_Osvetleni_0 = null;
+
+        function isLampTypeSelected(feature) {
+            var typeKey = getTypeKey_Osvetleni_0(feature);
+            return selectedLampTypes[typeKey] === true;
+        }
+
+        function rebuildOsvetleniLayer() {
+            if (layer_Osvetleni_0 && map.hasLayer(layer_Osvetleni_0)) {
+                map.removeLayer(layer_Osvetleni_0);
+            }
+
+            var filteredFeatures = (json_Osvetleni_0.features || []).filter(function(feature) {
+                return isLampTypeSelected(feature);
+            });
+            var filteredGeoJson = {
+                type: json_Osvetleni_0.type,
+                name: json_Osvetleni_0.name,
+                crs: json_Osvetleni_0.crs,
+                features: filteredFeatures
+            };
+
+            layer_Osvetleni_0 = new L.geoJson.multiStyle(filteredGeoJson, {
+                attribution: '',
+                interactive: true,
+                dataVar: 'json_Osvetleni_0',
+                layerName: 'layer_Osvetleni_0',
+                pane: 'pane_Osvetleni_0',
+                onEachFeature: pop_Osvetleni_0,
+                pointToLayers: [function (feature, latlng) {
+                    var context = {
+                        feature: feature,
+                        variables: {}
+                    };
+                    return L.circleMarker(latlng, style_Osvetleni_0_0(feature));
+                },function (feature, latlng) {
+                    var context = {
+                        feature: feature,
+                        variables: {}
+                    };
+                    return L.marker(latlng, style_Osvetleni_0_1(feature));
+                },
+            ]});
+
+            layer_Osvetleni_0.eachLayer(function(layer) {
+                if (typeof layer.setStyle === 'function' && layer.feature) {
+                    layer.setStyle(style_Osvetleni_0_0(layer.feature));
+                }
+            });
+
+            map.addLayer(layer_Osvetleni_0);
+        }
+
+        rebuildOsvetleniLayer();
+        bounds_group.addLayer(layer_Osvetleni_0);
+        map.addLayer(layer_Osvetleni_0);
+
+        var osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            minZoom: 1,
+            maxZoom: 28,
+            attribution: '&copy; OpenStreetMap contributors'
+        });
+        var ortofoto = L.tileLayer.wms('https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer?', {
+            layers: '0',
+            format: 'image/jpeg',
+            transparent: false,
+            version: '1.3.0',
+            maxNativeZoom: 19,
+            maxZoom: 28,
+            attribution: '&copy; ČÚZK'
+        });
+        map.addLayer(osm);
+        var activeBase = 'osm';
+
+        var sourceStrip = document.getElementById('source-strip');
+        function updateSourceStrip() {
+            var baseText = activeBase === 'osm'
+                ? 'Podklad: OpenStreetMap'
+                : 'Podklad: Ortofoto (zdroj ČÚZK)';
+            sourceStrip.textContent = 'Zpracováno v QGIS · Webová mapa běží na Leafletu · ' + baseText;
+        }
+        updateSourceStrip();
+
+        var controls = L.control({ position: 'topleft' });
+        controls.onAdd = function() {
+            var div = L.DomUtil.create('div', 'panel controls');
+            div.innerHTML =
+                '<h3>⚙️ Ovládání mapy</h3>' +
+                '<div class="section-title">Podkladová mapa</div>' +
+                '<button class="base-btn active" id="btn-osm">🗺️ OpenStreetMap</button>' +
+                '<button class="base-btn" id="btn-ortofoto">📡 Ortofoto (ČÚZK)</button>' +
+                '<div class="section-title">Filtr typů lamp</div>' +
+                '<label class="layer-row"><input type="checkbox" id="typ-1" checked><span>Typ 1 - sloup s venkovním vedením</span><span class="count-badge" id="count-typ-1">0</span></label>' +
+                '<label class="layer-row"><input type="checkbox" id="typ-2" checked><span>Typ 2 - samostatný sloup</span><span class="count-badge" id="count-typ-2">0</span></label>' +
+                '<label class="layer-row"><input type="checkbox" id="typ-3" checked><span>Typ 3 - nástěnné svítidlo</span><span class="count-badge" id="count-typ-3">0</span></label>' +
+                '';
+            return div;
+        };
+        controls.addTo(map);
+
+        var mapLinksControl = L.control({ position: 'topright' });
+        mapLinksControl.onAdd = function() {
+            var div = L.DomUtil.create('div', 'panel map-links');
+            div.innerHTML =
+                '<a class="map-link" href="../../uzemniplan/qgis2web_2026_02_15-21_31_35_912807/index.html" target="_blank" rel="noopener noreferrer">Územní plán</a>' +
+                '<a class="map-link" href="../../pyrotechnika/qgis2web_2026_02_15-21_08_47_783721/index.html" target="_blank" rel="noopener noreferrer">Pyrotechnika</a>' +
+                '<a class="map-link" href="../../turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistická mapa</a>' +
+                '<a class="map-link" href="../../srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>' +
+                '<a class="map-link" href="../../kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>' +
+                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Pouliční osvětlení</a>' +
+                '<a class="map-link" href="../../budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>';
+            return div;
+        };
+        mapLinksControl.addTo(map);
+
+        var northArrowControl = L.control({ position: 'bottomleft' });
+        northArrowControl.onAdd = function() {
+            var div = L.DomUtil.create('div', 'panel north-arrow');
+            div.title = 'Sever';
+            div.innerHTML =
+                '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+                '<circle cx="50" cy="50" r="46" fill="rgba(255,255,255,0.95)" stroke="#d0d0d0" stroke-width="1"/>' +
+                '<circle cx="50" cy="50" r="38" fill="none" stroke="#e6e6e6" stroke-width="1"/>' +
+                '<polygon points="50,8 60,50 50,46 40,50" fill="#111"/>' +
+                '<polygon points="50,92 60,50 50,54 40,50" fill="#555"/>' +
+                '<circle cx="50" cy="50" r="3" fill="#111"/>' +
+                '</svg>';
+            return div;
+        };
+        northArrowControl.addTo(map);
+
+        var legend = L.control({ position: 'bottomright' });
+        legend.onAdd = function () {
+            var div = L.DomUtil.create('div', 'panel legend');
+            div.innerHTML =
+                '<h3>Legenda</h3>' +
+                '<div class="legend-item"><span class="legend-swatch" style="border: 2px solid rgba(35,35,35,1.0); background: transparent;"></span>Hranice katastrálního území</div>' +
+                '<div class="section-title" style="margin-top:0;">Typy pouličních lamp</div>' +
+                '<div class="legend-item"><span class="legend-lamp type1" style="border-color: rgba(181,53,213,1.0);"></span>Sloup s venkovním vedením (Typ 1)</div>' +
+                '<div class="legend-item"><span class="legend-lamp type2" style="border-color: rgba(36,152,158,1.0);"></span>Samostatný sloup (Typ 2)</div>' +
+                '<div class="legend-item"><span class="legend-lamp type3" style="border-color: rgba(255,0,0,1.0);"></span>Nástěnné svítidlo (Typ 3)</div>';
+            return div;
+        };
+        legend.addTo(map);
+
+        function setBase(layerName) {
+            var osmBtn = document.getElementById('btn-osm');
+            var ortofotoBtn = document.getElementById('btn-ortofoto');
+
+            if (layerName === 'osm') {
+                if (map.hasLayer(ortofoto)) {
+                    map.removeLayer(ortofoto);
+                }
+                if (!map.hasLayer(osm)) {
+                    map.addLayer(osm);
+                }
+                activeBase = 'osm';
+                osmBtn.classList.add('active');
+                ortofotoBtn.classList.remove('active');
+            } else {
+                if (map.hasLayer(osm)) {
+                    map.removeLayer(osm);
+                }
+                if (!map.hasLayer(ortofoto)) {
+                    map.addLayer(ortofoto);
+                }
+                activeBase = 'ortofoto';
+                ortofotoBtn.classList.add('active');
+                osmBtn.classList.remove('active');
+            }
+
+            updateSourceStrip();
+        }
+
+        document.getElementById('btn-osm').addEventListener('click', function() {
+            setBase('osm');
+        });
+
+        document.getElementById('btn-ortofoto').addEventListener('click', function() {
+            setBase('ortofoto');
+        });
+
+        function updateLampTypeFiltersFromUi() {
+            selectedLampTypes['1'] = document.getElementById('typ-1').checked;
+            selectedLampTypes['2'] = document.getElementById('typ-2').checked;
+            selectedLampTypes['3'] = document.getElementById('typ-3').checked;
+
+            if (!selectedLampTypes['1'] && !selectedLampTypes['2'] && !selectedLampTypes['3']) {
+                selectedLampTypes['2'] = true;
+                document.getElementById('typ-2').checked = true;
+            }
+
+            rebuildOsvetleniLayer();
+            updateLampTypeCounters();
+        }
+
+        document.getElementById('typ-1').addEventListener('change', updateLampTypeFiltersFromUi);
+        document.getElementById('typ-2').addEventListener('change', updateLampTypeFiltersFromUi);
+        document.getElementById('typ-3').addEventListener('change', updateLampTypeFiltersFromUi);
+
+        function getLampTypeCounts() {
+            var counts = {'1': 0, '2': 0, '3': 0};
+            var features = (json_Osvetleni_0 && json_Osvetleni_0.features) ? json_Osvetleni_0.features : [];
+            for (var index = 0; index < features.length; index++) {
+                var typeKey = getTypeKey_Osvetleni_0(features[index]);
+                if (counts[typeKey] !== undefined) {
+                    counts[typeKey] += 1;
+                }
+            }
+            return counts;
+        }
+
+        function updateLampTypeCounters() {
+            var counts = getLampTypeCounts();
+            var countTyp1 = document.getElementById('count-typ-1');
+            var countTyp2 = document.getElementById('count-typ-2');
+            var countTyp3 = document.getElementById('count-typ-3');
+
+            if (countTyp1) countTyp1.textContent = String(counts['1']);
+            if (countTyp2) countTyp2.textContent = String(counts['2']);
+            if (countTyp3) countTyp3.textContent = String(counts['3']);
+        }
+
+        updateLampTypeCounters();
+
+        var controlNode = document.querySelector('.controls');
+        var legendNode = document.querySelector('.legend');
+        var mapLinksNode = document.querySelector('.map-links');
+        var northArrowNode = document.querySelector('.north-arrow');
+        L.DomEvent.disableClickPropagation(controlNode);
+        L.DomEvent.disableScrollPropagation(controlNode);
+        L.DomEvent.disableClickPropagation(legendNode);
+        L.DomEvent.disableScrollPropagation(legendNode);
+        L.DomEvent.disableClickPropagation(mapLinksNode);
+        L.DomEvent.disableScrollPropagation(mapLinksNode);
+        L.DomEvent.disableClickPropagation(northArrowNode);
+
+        L.control.scale({imperial: false, position: 'bottomleft'}).addTo(map);
+        setBounds();
+        </script>        
+    </body>
+</html>

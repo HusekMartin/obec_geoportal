@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 260" role="img" aria-labelledby="title desc">
+  <title id="title">Znak obce Jalubí</title>
+  <desc id="desc">Zástupný symbol znaku obce Jalubí</desc>
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f2f6fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="260" fill="#ffffff"/>
+  <path d="M30 20h160v105c0 49-35 89-80 108-45-19-80-59-80-108V20z" fill="url(#shield)" stroke="#193c66" stroke-width="8"/>
+  <circle cx="110" cy="94" r="36" fill="#2d6ea8"/>
+  <path d="M110 62v64M78 94h64" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+  <text x="110" y="210" text-anchor="middle" font-size="24" font-family="Segoe UI, Arial, sans-serif" fill="#193c66">JALUBÍ</text>
+</svg>
