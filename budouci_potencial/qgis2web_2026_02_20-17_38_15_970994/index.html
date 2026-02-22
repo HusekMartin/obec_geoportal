@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="description" content="Interaktivní mapa obce Jalubí: Budoucí potenciál.">
@@ -329,6 +329,47 @@
             .map-links {
                 min-width: 220px;
                 padding: 8px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .controls {
+                min-width: 160px;
+                max-width: 170px;
+                max-height: 52vh;
+                overflow: auto;
+                padding: 8px;
+            }
+
+            .legend {
+                min-width: 170px;
+                max-height: 32vh;
+            }
+
+            .map-links {
+                min-width: 132px;
+                padding: 6px;
+            }
+
+            .map-link {
+                font-size: 12px;
+                padding: 7px 8px;
+            }
+
+            .source-strip {
+                left: 6px;
+                right: 6px;
+                bottom: 6px;
+                padding: 6px 8px;
+                font-size: 10px;
+            }
+
+            .leaflet-control-zoom a,
+            .leaflet-touch .leaflet-bar a {
+                width: 38px !important;
+                height: 38px !important;
+                line-height: 38px !important;
+                font-size: 20px !important;
             }
         }
         </style>
