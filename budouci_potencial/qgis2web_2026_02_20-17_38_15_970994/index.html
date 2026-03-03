@@ -25,12 +25,51 @@
             background: #f3f5f7;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         .panel {
             background: rgba(255, 255, 255, 0.96);
             border: 1px solid #d7dde3;
             border-radius: 10px;
             box-shadow: 0 6px 18px rgba(16, 24, 40, 0.15);
             backdrop-filter: blur(2px);
+            transition: box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .panel:hover {
+            box-shadow: 0 10px 24px rgba(16, 24, 40, 0.18);
+        }
+
+        .base-btn,
+        .search-btn,
+        .measure-btn,
+        .map-link {
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .base-btn:hover,
+        .search-btn:hover,
+        .measure-btn:hover,
+        .map-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .base-btn:focus-visible,
+        .search-btn:focus-visible,
+        .measure-btn:focus-visible,
+        .map-link:focus-visible,
+        .layer-row input:focus-visible {
+            outline: 2px solid rgba(29, 78, 216, 0.45);
+            outline-offset: 1px;
+        }
+
+        .controls,
+        .legend,
+        .map-links {
+            -webkit-overflow-scrolling: touch;
+            max-width: calc(100vw - 24px);
         }
 
         .controls {
@@ -195,7 +234,7 @@
 
         .map-links {
             padding: 10px;
-            min-width: 250px;
+            min-width: 176px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -327,7 +366,7 @@
             }
 
             .map-links {
-                min-width: 220px;
+                min-width: 158px;
                 padding: 8px;
             }
         }
@@ -411,6 +450,9 @@
              if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
                  rows[i].parentNode.removeChild(rows[i]);
              }
+         }
+         if (tempDiv.querySelectorAll('tr').length === 0) {
+             return '<table><tr><th scope="row">Atributy</th><td>Bez dostupných atributů</td></tr></table>';
          }
          return tempDiv.innerHTML;
         }
@@ -521,52 +563,64 @@
         function pop_PotencialAtraktivita_1(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['objectid'] !== null ? autolinker.link(String(feature.properties['objectid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Jednoznačný identifikátor parcely</th>\
+                        <td>' + (feature.properties['Jednoznač'] !== null ? autolinker.link(String(feature.properties['Jednoznač']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Jednoznač'] !== null ? autolinker.link(String(feature.properties['Jednoznač']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Kmenové parcelní číslo</th>\
+                        <td>' + (feature.properties['Kmenové p'] !== null ? autolinker.link(String(feature.properties['Kmenové p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Kmenové p'] !== null ? autolinker.link(String(feature.properties['Kmenové p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Poddělení čísla parcely</th>\
+                        <td>' + (feature.properties['Poddělen�'] !== null ? autolinker.link(String(feature.properties['Poddělen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Poddělen�'] !== null ? autolinker.link(String(feature.properties['Poddělen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Výměra parcely</th>\
+                        <td>' + (feature.properties['Výměra p'] !== null ? autolinker.link(String(feature.properties['Výměra p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Výměra p'] !== null ? autolinker.link(String(feature.properties['Výměra p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Způsob využití pozemku</th>\
+                        <td>' + (feature.properties['Způsob vy'] !== null ? autolinker.link(String(feature.properties['Způsob vy']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Způsob vy'] !== null ? autolinker.link(String(feature.properties['Způsob vy']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Rozlišení druhu číslování parcely</th>\
+                        <td>' + (feature.properties['Rozlišen�'] !== null ? autolinker.link(String(feature.properties['Rozlišen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Rozlišen�'] !== null ? autolinker.link(String(feature.properties['Rozlišen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Kód druhu pozemku</th>\
+                        <td>' + (feature.properties['Kód druhu'] !== null ? autolinker.link(String(feature.properties['Kód druhu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Kód druhu'] !== null ? autolinker.link(String(feature.properties['Kód druhu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Nadřazené katastrální území</th>\
+                        <td>' + (feature.properties['Nadřazen�'] !== null ? autolinker.link(String(feature.properties['Nadřazen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Nadřazen�'] !== null ? autolinker.link(String(feature.properties['Nadřazen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Začátek platnosti</th>\
+                        <td>' + (feature.properties['Začátek'] !== null ? autolinker.link(String(feature.properties['Začátek']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Začátek'] !== null ? autolinker.link(String(feature.properties['Začátek']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Konec platnosti</th>\
+                        <td>' + (feature.properties['Konec plat'] !== null ? autolinker.link(String(feature.properties['Konec plat']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Konec plat'] !== null ? autolinker.link(String(feature.properties['Konec plat']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">ID transakce v RÚIAN</th>\
+                        <td>' + (feature.properties['ID transak'] !== null ? autolinker.link(String(feature.properties['ID transak']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['ID transak'] !== null ? autolinker.link(String(feature.properties['ID transak']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">ID řízení v ISKN</th>\
+                        <td>' + (feature.properties['ID řízen'] !== null ? autolinker.link(String(feature.properties['ID řízen']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['ID řízen'] !== null ? autolinker.link(String(feature.properties['ID řízen']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Číslo parcely</th>\
+                        <td>' + (feature.properties['Číslo pa'] !== null ? autolinker.link(String(feature.properties['Číslo pa']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Číslo pa'] !== null ? autolinker.link(String(feature.properties['Číslo pa']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Zdroj geometrie</th>\
+                        <td>' + (feature.properties['Zdroj geom'] !== null ? autolinker.link(String(feature.properties['Zdroj geom']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Zdroj geom'] !== null ? autolinker.link(String(feature.properties['Zdroj geom']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['st_area(sh'] !== null ? autolinker.link(String(feature.properties['st_area(sh']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Plocha (m²)</th>\
+                        <td>' + (feature.properties['st_area(sh'] !== null ? autolinker.link(String(feature.properties['st_area(sh']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -670,85 +724,108 @@
         function pop_Stavebni_Objekty_Jalubi_2(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['objectid'] !== null ? autolinker.link(String(feature.properties['objectid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Kód stavebního objektu</th>\
+                        <td>' + (feature.properties['Kód stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Kód stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Kód stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Kód stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Příznak nesprávnosti</th>\
+                        <td>' + (feature.properties['Příznak nesprávnosti'] !== null ? autolinker.link(String(feature.properties['Příznak nesprávnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Příznak nesprávnosti'] !== null ? autolinker.link(String(feature.properties['Příznak nesprávnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Seznam čísel domovních</th>\
+                        <td>' + (feature.properties['Seznam čísel domovních'] !== null ? autolinker.link(String(feature.properties['Seznam čísel domovních']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Seznam čísel domovních'] !== null ? autolinker.link(String(feature.properties['Seznam čísel domovních']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Identifikační parcela</th>\
+                        <td>' + (feature.properties['Identifikační parcela'] !== null ? autolinker.link(String(feature.properties['Identifikační parcela']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Identifikační parcela'] !== null ? autolinker.link(String(feature.properties['Identifikační parcela']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Typ stavebního objektu</th>\
+                        <td>' + (feature.properties['Typ stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Typ stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Typ stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Typ stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Způsob využití</th>\
+                        <td>' + (feature.properties['Způsob využití'] !== null ? autolinker.link(String(feature.properties['Způsob využití']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Způsob využití'] !== null ? autolinker.link(String(feature.properties['Způsob využití']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Nadřazená část obce</th>\
+                        <td>' + (feature.properties['Nadřazená část obce'] !== null ? autolinker.link(String(feature.properties['Nadřazená část obce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Nadřazená část obce'] !== null ? autolinker.link(String(feature.properties['Nadřazená část obce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Nadřazený MOMC</th>\
+                        <td>' + (feature.properties['Nadřazený MOMC'] !== null ? autolinker.link(String(feature.properties['Nadřazený MOMC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Nadřazený MOMC'] !== null ? autolinker.link(String(feature.properties['Nadřazený MOMC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Začátek platnosti</th>\
+                        <td>' + (feature.properties['Začátek platnosti'] !== null ? autolinker.link(String(feature.properties['Začátek platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Začátek platnosti'] !== null ? autolinker.link(String(feature.properties['Začátek platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Konec platnosti</th>\
+                        <td>' + (feature.properties['Konec platnosti'] !== null ? autolinker.link(String(feature.properties['Konec platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Konec platnosti'] !== null ? autolinker.link(String(feature.properties['Konec platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">ID transakce v RÚIAN</th>\
+                        <td>' + (feature.properties['ID transakce v RÚIAN'] !== null ? autolinker.link(String(feature.properties['ID transakce v RÚIAN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['ID transakce v RÚIAN'] !== null ? autolinker.link(String(feature.properties['ID transakce v RÚIAN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">ID návrhu změny v ISÚI</th>\
+                        <td>' + (feature.properties['ID návrhu změny v ISÚI'] !== null ? autolinker.link(String(feature.properties['ID návrhu změny v ISÚI']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['ID návrhu změny v ISÚI'] !== null ? autolinker.link(String(feature.properties['ID návrhu změny v ISÚI']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">ID budovy v ISKN</th>\
+                        <td>' + (feature.properties['ID budovy v ISKN'] !== null ? autolinker.link(String(feature.properties['ID budovy v ISKN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['ID budovy v ISKN'] !== null ? autolinker.link(String(feature.properties['ID budovy v ISKN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Datum dokončení stavebního objektu</th>\
+                        <td>' + (feature.properties['Datum dokončení stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Datum dokončení stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Datum dokončení stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Datum dokončení stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Druh svislé nosné konstrukce</th>\
+                        <td>' + (feature.properties['Druh svislé nosné konstrukce'] !== null ? autolinker.link(String(feature.properties['Druh svislé nosné konstrukce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Druh svislé nosné konstrukce'] !== null ? autolinker.link(String(feature.properties['Druh svislé nosné konstrukce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Obestavěný prostor v m3</th>\
+                        <td>' + (feature.properties['Obestavěný prostor v m3'] !== null ? autolinker.link(String(feature.properties['Obestavěný prostor v m3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Obestavěný prostor v m3'] !== null ? autolinker.link(String(feature.properties['Obestavěný prostor v m3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Počet bytů u stavebního objektu s byty</th>\
+                        <td>' + (feature.properties['Počet bytů u stavebního objektu s byty'] !== null ? autolinker.link(String(feature.properties['Počet bytů u stavebního objektu s byty']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Počet bytů u stavebního objektu s byty'] !== null ? autolinker.link(String(feature.properties['Počet bytů u stavebního objektu s byty']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Počet nadzemních a podzemních podlaží</th>\
+                        <td>' + (feature.properties['Počet nadzemních a podzemních podlaží'] !== null ? autolinker.link(String(feature.properties['Počet nadzemních a podzemních podlaží']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Počet nadzemních a podzemních podlaží'] !== null ? autolinker.link(String(feature.properties['Počet nadzemních a podzemních podlaží']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Podlahová plocha v m2</th>\
+                        <td>' + (feature.properties['Podlahová plocha v m2'] !== null ? autolinker.link(String(feature.properties['Podlahová plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Podlahová plocha v m2'] !== null ? autolinker.link(String(feature.properties['Podlahová plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Připojení na kanalizační síť</th>\
+                        <td>' + (feature.properties['Připojení na kanalizační síť'] !== null ? autolinker.link(String(feature.properties['Připojení na kanalizační síť']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Připojení na kanalizační síť'] !== null ? autolinker.link(String(feature.properties['Připojení na kanalizační síť']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Připojení na rozvod plynu</th>\
+                        <td>' + (feature.properties['Připojení na rozvod plynu'] !== null ? autolinker.link(String(feature.properties['Připojení na rozvod plynu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Připojení na rozvod plynu'] !== null ? autolinker.link(String(feature.properties['Připojení na rozvod plynu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Připojení na vodovod</th>\
+                        <td>' + (feature.properties['Připojení na vodovod'] !== null ? autolinker.link(String(feature.properties['Připojení na vodovod']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Připojení na vodovod'] !== null ? autolinker.link(String(feature.properties['Připojení na vodovod']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Vybavení výtahem</th>\
+                        <td>' + (feature.properties['Vybavení výtahem'] !== null ? autolinker.link(String(feature.properties['Vybavení výtahem']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Vybavení výtahem'] !== null ? autolinker.link(String(feature.properties['Vybavení výtahem']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Zastavěná plocha v m2</th>\
+                        <td>' + (feature.properties['Zastavěná plocha v m2'] !== null ? autolinker.link(String(feature.properties['Zastavěná plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Zastavěná plocha v m2'] !== null ? autolinker.link(String(feature.properties['Zastavěná plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Způsob vytápění</th>\
+                        <td>' + (feature.properties['Způsob vytápění'] !== null ? autolinker.link(String(feature.properties['Způsob vytápění']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <td colspan="2">' + (feature.properties['Způsob vytápění'] !== null ? autolinker.link(String(feature.properties['Způsob vytápění']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Zdroj geometrie'] !== null ? autolinker.link(String(feature.properties['Zdroj geometrie']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                        <th scope="row">Zdroj geometrie</th>\
+                        <td>' + (feature.properties['Zdroj geometrie'] !== null ? autolinker.link(String(feature.properties['Zdroj geometrie']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -824,9 +901,9 @@
                 '<button class="base-btn" id="btn-ortofoto">📡 Ortofoto (ČÚZK)</button>' +
                 '<div class="section-title">Vrstvy</div>' +
                 '<label class="layer-row"><input type="checkbox" id="toggle-boundary" checked>Katastrální území</label>' +
-                '<label class="layer-row"><input type="checkbox" id="toggle-potential" checked>Potenciál atraktivita</label>' +
+                '<label class="layer-row"><input type="checkbox" id="toggle-potential" checked>Potenciál atraktivity</label>' +
                 '<label class="layer-row"><input type="checkbox" id="toggle-objects" checked>Stavební objekty</label>' +
-                '<div class="section-title">Vyhledání objektu</div>' +
+                '<div class="section-title">Vyhledávání objektu</div>' +
                 '<div class="search-row">' +
                 '<input type="text" id="search-house-number" class="search-input" placeholder="Číslo popisné (např. 703)">' +
                 '<button id="btn-search-house" class="search-btn">Najít</button>' +
@@ -850,7 +927,7 @@
                 '<a class="map-link" href="../../turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistická mapa</a>' +
                 '<a class="map-link" href="../../srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>' +
                 '<a class="map-link" href="../../kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>' +
-                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Pouliční osvětlení</a>' +
+                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Veřejné osvětlení</a>' +
                 '<a class="map-link" href="../../budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>';
             return div;
         };
@@ -878,7 +955,7 @@
             div.innerHTML =
                 '<h3>Legenda</h3>' +
                 '<div class="legend-item"><img src="legend/JalubiKatastralniUzemi_0.png" alt="Katastrální území">Katastrální území</div>' +
-                '<div class="section-title" style="margin-top:8px;">Potenciál atraktivita</div>' +
+                '<div class="section-title" style="margin-top:8px;">Potenciál atraktivity</div>' +
                 '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Silněnevhodné0.png" alt="Silně nevhodné">Silně nevhodné</div>' +
                 '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Nevhodné1.png" alt="Nevhodné">Nevhodné</div>' +
                 '<div class="legend-item"><img src="legend/PotencialAtraktivita_1_Dostačující2.png" alt="Dostačující">Dostačující</div>' +

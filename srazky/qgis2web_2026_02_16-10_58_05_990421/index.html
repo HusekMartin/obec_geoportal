@@ -24,12 +24,51 @@
             background: #f3f5f7;
         }
 
+        * {
+            box-sizing: border-box;
+        }
+
         .panel {
             background: rgba(255, 255, 255, 0.96);
             border: 1px solid #d7dde3;
             border-radius: 10px;
             box-shadow: 0 6px 18px rgba(16, 24, 40, 0.15);
             backdrop-filter: blur(2px);
+            transition: box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .panel:hover {
+            box-shadow: 0 10px 24px rgba(16, 24, 40, 0.18);
+        }
+
+        .base-btn,
+        .search-btn,
+        .measure-btn,
+        .map-link {
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+
+        .base-btn:hover,
+        .search-btn:hover,
+        .measure-btn:hover,
+        .map-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .base-btn:focus-visible,
+        .search-btn:focus-visible,
+        .measure-btn:focus-visible,
+        .map-link:focus-visible,
+        .layer-row input:focus-visible {
+            outline: 2px solid rgba(29, 78, 216, 0.45);
+            outline-offset: 1px;
+        }
+
+        .controls,
+        .legend,
+        .map-links {
+            -webkit-overflow-scrolling: touch;
+            max-width: calc(100vw - 24px);
         }
 
         .controls {
@@ -461,6 +500,9 @@
                  rows[i].parentNode.removeChild(rows[i]);
              }
          }
+         if (tempDiv.querySelectorAll('tr').length === 0) {
+             return '<table><tr><th scope="row">Atributy</th><td>Bez dostupných atributů</td></tr></table>';
+         }
          return tempDiv.innerHTML;
         }
         // modify popup if contains media
@@ -538,28 +580,12 @@
             });
             var popupContent = '<table>\
                     <tr>\
-                        <th scope="row">NAZ_TOK</th>\
+                        <th scope="row">Název vodního toku</th>\
                         <td>' + (feature.properties['NAZ_TOK'] !== null ? autolinker.link(String(feature.properties['NAZ_TOK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">IDVT</th>\
+                        <th scope="row">ID vodního toku</th>\
                         <td>' + (feature.properties['IDVT'] !== null ? autolinker.link(String(feature.properties['IDVT']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">TOKREC_ID</th>\
-                        <td>' + (feature.properties['TOKREC_ID'] !== null ? autolinker.link(String(feature.properties['TOKREC_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">REC_NAZ</th>\
-                        <td>' + (feature.properties['REC_NAZ'] !== null ? autolinker.link(String(feature.properties['REC_NAZ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">MAX_UTOKJN</th>\
-                        <td>' + (feature.properties['MAX_UTOKJN'] !== null ? autolinker.link(String(feature.properties['MAX_UTOKJN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">risk_Q100</th>\
-                        <td>' + (feature.properties['risk_Q100'] !== null ? autolinker.link(String(feature.properties['risk_Q100']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -611,24 +637,12 @@
             });
             var popupContent = '<table>\
                     <tr>\
-                        <th scope="row">NAZ_TOK</th>\
+                        <th scope="row">Název vodního toku</th>\
                         <td>' + (feature.properties['NAZ_TOK'] !== null ? autolinker.link(String(feature.properties['NAZ_TOK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">IDVT</th>\
+                        <th scope="row">ID vodního toku</th>\
                         <td>' + (feature.properties['IDVT'] !== null ? autolinker.link(String(feature.properties['IDVT']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">TOKREC_ID</th>\
-                        <td>' + (feature.properties['TOKREC_ID'] !== null ? autolinker.link(String(feature.properties['TOKREC_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">REC_NAZ</th>\
-                        <td>' + (feature.properties['REC_NAZ'] !== null ? autolinker.link(String(feature.properties['REC_NAZ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">MAX_UTOKJN</th>\
-                        <td>' + (feature.properties['MAX_UTOKJN'] !== null ? autolinker.link(String(feature.properties['MAX_UTOKJN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -680,24 +694,12 @@
             });
             var popupContent = '<table>\
                     <tr>\
-                        <th scope="row">NAZ_TOK</th>\
+                        <th scope="row">Název vodního toku</th>\
                         <td>' + (feature.properties['NAZ_TOK'] !== null ? autolinker.link(String(feature.properties['NAZ_TOK']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">IDVT</th>\
+                        <th scope="row">ID vodního toku</th>\
                         <td>' + (feature.properties['IDVT'] !== null ? autolinker.link(String(feature.properties['IDVT']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">TOKREC_ID</th>\
-                        <td>' + (feature.properties['TOKREC_ID'] !== null ? autolinker.link(String(feature.properties['TOKREC_ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">REC_NAZ</th>\
-                        <td>' + (feature.properties['REC_NAZ'] !== null ? autolinker.link(String(feature.properties['REC_NAZ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <th scope="row">MAX_UTOKJN</th>\
-                        <td>' + (feature.properties['MAX_UTOKJN'] !== null ? autolinker.link(String(feature.properties['MAX_UTOKJN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
@@ -772,7 +774,7 @@
                         <td>' + (feature.properties['Způsob vy'] !== null ? autolinker.link(String(feature.properties['Způsob vy']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
-                        <th scope="row">Úroveň nebezpečí záplav</th>\
+                        <th scope="row">Riziko nebezpečí přívalových srážek</th>\
                         <td>' + (feature.properties['runoff_lvl'] !== null ? autolinker.link(String(feature.properties['runoff_lvl']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                 </table>';
@@ -973,23 +975,23 @@
                 '<label class="layer-row"><input type="checkbox" id="toggle-q20" checked>Záplavové území Q20</label>' +
                 '<label class="layer-row"><input type="checkbox" id="toggle-q5" checked>Záplavové území Q5</label>' +
                 '<label class="layer-row"><input type="checkbox" id="toggle-budovy" checked>Budovy - riziko přívalových srážek</label>' +
-                '<div class="section-title">Vyhledání budovy</div>' +
+                '<div class="section-title">Vyhledávání objektu</div>' +
                 '<div class="search-row">' +
                 '<input type="text" id="search-house-number" class="search-input" placeholder="Číslo domovní (např. 369)">' +
                 '<button id="btn-search-house" class="search-btn">Najít</button>' +
                 '</div>' +
                 '<div id="search-house-status" class="search-status"></div>' +
                 '<div class="risk-filters">' +
-                '<label class="layer-row"><input type="checkbox" id="risk-1" checked>Riziko 1</label>' +
-                '<label class="layer-row"><input type="checkbox" id="risk-2" checked>Riziko 2</label>' +
-                '<label class="layer-row"><input type="checkbox" id="risk-3" checked>Riziko 3</label>' +
+                '<label class="layer-row"><input type="checkbox" id="risk-1" checked>Riziko 1 (nízké)</label>' +
+                '<label class="layer-row"><input type="checkbox" id="risk-2" checked>Riziko 2 (střední)</label>' +
+                '<label class="layer-row"><input type="checkbox" id="risk-3" checked>Riziko 3 (vysoké)</label>' +
                 '</div>' +
                 '<div class="stats-box" id="stats-box">' +
                 '<div class="stats-title">Statistiky ve výřezu</div>' +
                 '<div id="stats-total">Budovy celkem: 0</div>' +
-                '<div id="stats-r1">Riziko 1: 0</div>' +
-                '<div id="stats-r2">Riziko 2: 0</div>' +
-                '<div id="stats-r3">Riziko 3: 0</div>' +
+                '<div id="stats-r1">Riziko 1 (nízké): 0</div>' +
+                '<div id="stats-r2">Riziko 2 (střední): 0</div>' +
+                '<div id="stats-r3">Riziko 3 (vysoké): 0</div>' +
                 '</div>';
             return div;
         };
@@ -1005,7 +1007,7 @@
                 '<a class="map-link" href="../../turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistická mapa</a>' +
                 '<a class="map-link" href="../../srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>' +
                 '<a class="map-link" href="../../kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>' +
-                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Pouliční osvětlení</a>' +
+                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Veřejné osvětlení</a>' +
                 '<a class="map-link" href="../../budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>';
             return div;
         };
@@ -1226,9 +1228,9 @@
             }
 
             document.getElementById('stats-total').textContent = 'Budovy celkem: ' + total;
-            document.getElementById('stats-r1').textContent = 'Riziko 1: ' + r1;
-            document.getElementById('stats-r2').textContent = 'Riziko 2: ' + r2;
-            document.getElementById('stats-r3').textContent = 'Riziko 3: ' + r3;
+            document.getElementById('stats-r1').textContent = 'Riziko 1 (nízké): ' + r1;
+            document.getElementById('stats-r2').textContent = 'Riziko 2 (střední): ' + r2;
+            document.getElementById('stats-r3').textContent = 'Riziko 3 (vysoké): ' + r3;
         }
 
         map.on('moveend zoomend', updateViewportStats);
