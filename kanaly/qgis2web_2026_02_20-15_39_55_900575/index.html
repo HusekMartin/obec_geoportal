@@ -35,7 +35,7 @@
         .controls {
             padding: 12px;
             min-width: 230px;
-            max-width: 290px;
+            max-width: 260px;
         }
 
         .controls h3 {
@@ -110,7 +110,7 @@
 
         .legend {
             padding: 12px 14px;
-            min-width: 300px;
+            min-width: 280px;
             max-height: 45vh;
             overflow: auto;
         }
@@ -360,6 +360,9 @@
         <script>
         var highlightLayer;
         function highlightFeature(e) {
+            if (measureMode !== 'none') {
+                return;
+            }
             highlightLayer = e.target;
 
             if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
@@ -453,25 +456,6 @@
         function setBounds() {
         }
         function pop_JalubiKatastralniUzemi_0(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID'] !== null ? autolinker.link(String(feature.properties['ID']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID_2'] !== null ? autolinker.link(String(feature.properties['ID_2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['TYPPPD_KOD'] !== null ? autolinker.link(String(feature.properties['TYPPPD_KOD']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['KATUZE_KOD'] !== null ? autolinker.link(String(feature.properties['KATUZE_KOD']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-			layer.on('popupopen', function(e) {
-				addClassToPopupIfMedia(content, e.popup);
-			});
-			layer.bindPopup(content, { maxHeight: 400 });
         }
 
         function style_JalubiKatastralniUzemi_0_0() {
@@ -809,6 +793,53 @@
         var measurePoints = [];
         var measureMarkers = [];
         var measureShape = null;
+        var originalOpenPopup = map.openPopup;
+        map.openPopup = function(popup, latlng, options) {
+            if (measureMode !== 'none') {
+                return this;
+            }
+            return originalOpenPopup.call(this, popup, latlng, options);
+        };
+
+        function forEachFeatureLayer(callback) {
+            map.eachLayer(function(layer) {
+                if (layer && typeof layer.eachLayer === 'function' && !layer.feature) {
+                    layer.eachLayer(function(innerLayer) {
+                        if (innerLayer && innerLayer.feature) {
+                            callback(innerLayer);
+                        }
+                    });
+                    return;
+                }
+                if (layer && layer.feature) {
+                    callback(layer);
+                }
+            });
+        }
+
+        function setFeatureLayerMeasureState(enabled) {
+            forEachFeatureLayer(function(layer) {
+                if (layer.options) {
+                    layer.options.interactive = enabled;
+                }
+                if (layer._path) {
+                    layer._path.style.pointerEvents = enabled ? 'auto' : 'none';
+                }
+                if (enabled) {
+                    if (layer.getPopup && !layer.getPopup() && layer._storedMeasurePopup) {
+                        layer.bindPopup(layer._storedMeasurePopup);
+                    }
+                } else {
+                    if (layer.getPopup) {
+                        var popup = layer.getPopup();
+                        if (popup) {
+                            layer._storedMeasurePopup = popup;
+                            layer.unbindPopup();
+                        }
+                    }
+                }
+            });
+        }
 
         function setMeasureInteractionEnabled(enabled) {
             var overlayPane = map.getPane('overlayPane');
@@ -819,6 +850,7 @@
             if (markerPane) {
                 markerPane.style.pointerEvents = enabled ? '' : 'none';
             }
+            setFeatureLayerMeasureState(enabled);
         }
 
         function formatDistance(meters) {
@@ -1018,8 +1050,46 @@
             L.DomEvent.disableClickPropagation(northArrowNode);
         }
 
-        L.control.scale({imperial: false, position: 'bottomleft'}).addTo(map);
+        var scaleControl = L.control.scale({imperial: false, position: 'bottomleft'}).addTo(map);
+        function setInitialScaleToOneKm(maxSteps) {
+            var steps = 0;
+            function parseScaleMeters() {
+                var scaleLine = map.getContainer().querySelector('.leaflet-control-scale-line');
+                if (!scaleLine) {
+                    return null;
+                }
+                var text = scaleLine.textContent.trim().replace(',', '.');
+                var kmMatch = text.match(/([\d.]+)\s*km/i);
+                if (kmMatch) {
+                    return parseFloat(kmMatch[1]) * 1000;
+                }
+                var mMatch = text.match(/([\d.]+)\s*m/i);
+                if (mMatch) {
+                    return parseFloat(mMatch[1]);
+                }
+                return null;
+            }
+            function adjustScale() {
+                var meters = parseScaleMeters();
+                if (!meters || steps >= (maxSteps || 8)) {
+                    return;
+                }
+                if (meters > 1150 && map.getZoom() < map.getMaxZoom()) {
+                    map.zoomIn(1, { animate: false });
+                    steps += 1;
+                    setTimeout(adjustScale, 0);
+                    return;
+                }
+                if (meters < 850 && map.getZoom() > map.getMinZoom()) {
+                    map.zoomOut(1, { animate: false });
+                    steps += 1;
+                    setTimeout(adjustScale, 0);
+                }
+            }
+            setTimeout(adjustScale, 50);
+        }
         setBounds();
+        setInitialScaleToOneKm(8);
         </script>        
     </body>
 </html>

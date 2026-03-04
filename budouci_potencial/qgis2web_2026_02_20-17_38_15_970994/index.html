@@ -195,7 +195,7 @@
 
         .map-links {
             padding: 10px;
-            min-width: 250px;
+            min-width: 176px;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -285,11 +285,9 @@
             height: 54px;
         }
 
-        .leaflet-control-scale.fixed-scale-position {
-            position: absolute;
-            left: 10px;
-            bottom: 92px;
-            margin: 0 !important;
+        .leaflet-bottom.leaflet-left .leaflet-control-scale {
+            margin-left: 100px;
+            margin-bottom: -30px !important;
         }
 
         .leaflet-control-scale-line {
@@ -321,13 +319,13 @@
                 line-height: 1.35;
             }
 
-            .leaflet-control-scale.fixed-scale-position {
-                left: 10px;
-                bottom: 92px;
+            .leaflet-bottom.leaflet-left .leaflet-control-scale {
+                margin-left: 100px;
+                margin-bottom: -30px !important;
             }
 
             .map-links {
-                min-width: 220px;
+                min-width: 158px;
                 padding: 8px;
             }
         }
@@ -1019,16 +1017,68 @@
         var measurePoints = [];
         var measureMarkers = [];
         var measureShape = null;
+        var originalOpenPopup = map.openPopup;
+        map.openPopup = function(popup, latlng, options) {
+            if (measureMode !== 'none') {
+                return this;
+            }
+            return originalOpenPopup.call(this, popup, latlng, options);
+        };
+
+        function forEachFeatureLayer(callback) {
+            map.eachLayer(function(layer) {
+                if (layer && typeof layer.eachLayer === 'function' && !layer.feature) {
+                    layer.eachLayer(function(innerLayer) {
+                        if (innerLayer && innerLayer.feature) {
+                            callback(innerLayer);
+                        }
+                    });
+                    return;
+                }
+                if (layer && layer.feature) {
+                    callback(layer);
+                }
+            });
+        }
+
+        function setFeatureLayerMeasureState(enabled) {
+            forEachFeatureLayer(function(layer) {
+                if (layer.options) {
+                    layer.options.interactive = enabled;
+                }
+                if (layer._path) {
+                    layer._path.style.pointerEvents = enabled ? 'auto' : 'none';
+                }
+                if (enabled) {
+                    if (layer.getPopup && !layer.getPopup() && layer._storedMeasurePopup) {
+                        layer.bindPopup(layer._storedMeasurePopup);
+                    }
+                } else {
+                    if (layer.getPopup) {
+                        var popup = layer.getPopup();
+                        if (popup) {
+                            layer._storedMeasurePopup = popup;
+                            layer.unbindPopup();
+                        }
+                    }
+                }
+            });
+        }
 
         function setMeasureInteractionEnabled(enabled) {
             var overlayPane = map.getPane('overlayPane');
             var markerPane = map.getPane('markerPane');
+            var cadastralPane = map.getPane('pane_JalubiKatastralniUzemi_0');
             if (overlayPane) {
                 overlayPane.style.pointerEvents = enabled ? '' : 'none';
             }
             if (markerPane) {
                 markerPane.style.pointerEvents = enabled ? '' : 'none';
             }
+            if (cadastralPane) {
+                cadastralPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+            setFeatureLayerMeasureState(enabled);
         }
 
         function formatDistance(meters) {
@@ -1222,8 +1272,45 @@
         L.DomEvent.disableClickPropagation(northArrowNode);
 
         var scaleControl = L.control.scale({imperial: false, position: 'bottomleft'}).addTo(map);
-        scaleControl.getContainer().classList.add('fixed-scale-position');
+        function setInitialScaleToOneKm(maxSteps) {
+            var steps = 0;
+            function parseScaleMeters() {
+                var scaleLine = map.getContainer().querySelector('.leaflet-control-scale-line');
+                if (!scaleLine) {
+                    return null;
+                }
+                var text = scaleLine.textContent.trim().replace(',', '.');
+                var kmMatch = text.match(/([\d.]+)\s*km/i);
+                if (kmMatch) {
+                    return parseFloat(kmMatch[1]) * 1000;
+                }
+                var mMatch = text.match(/([\d.]+)\s*m/i);
+                if (mMatch) {
+                    return parseFloat(mMatch[1]);
+                }
+                return null;
+            }
+            function adjustScale() {
+                var meters = parseScaleMeters();
+                if (!meters || steps >= (maxSteps || 8)) {
+                    return;
+                }
+                if (meters > 1150 && map.getZoom() < map.getMaxZoom()) {
+                    map.zoomIn(1, { animate: false });
+                    steps += 1;
+                    setTimeout(adjustScale, 0);
+                    return;
+                }
+                if (meters < 850 && map.getZoom() > map.getMinZoom()) {
+                    map.zoomOut(1, { animate: false });
+                    steps += 1;
+                    setTimeout(adjustScale, 0);
+                }
+            }
+            setTimeout(adjustScale, 50);
+        }
         setBounds();
+        setInitialScaleToOneKm(8);
         </script>        
     </body>
 </html>

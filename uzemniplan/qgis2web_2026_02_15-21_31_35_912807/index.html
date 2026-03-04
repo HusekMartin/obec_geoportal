@@ -270,6 +270,11 @@
             padding: 3px 6px;
         }
 
+        .leaflet-interactive:focus,
+        .leaflet-container path:focus {
+            outline: none;
+        }
+
         .north-arrow {
             width: 66px;
             height: 66px;
@@ -284,11 +289,9 @@
             height: 54px;
         }
 
-        .leaflet-control-scale.fixed-scale-position {
-            position: absolute;
-            left: 10px;
-            bottom: 92px;
-            margin: 0 !important;
+        .leaflet-bottom.leaflet-left .leaflet-control-scale {
+            margin-left: 100px;
+            margin-bottom: -30px !important;
         }
 
         .leaflet-control-scale-line {
@@ -320,9 +323,9 @@
                 line-height: 1.35;
             }
 
-            .leaflet-control-scale.fixed-scale-position {
-                left: 10px;
-                bottom: 92px;
+            .leaflet-bottom.leaflet-left .leaflet-control-scale {
+                margin-left: 100px;
+                margin-bottom: -30px !important;
             }
 
             .map-links {
@@ -352,7 +355,11 @@
         <script src="data/Parcely_RUIAN_Vyuziti_2.js"></script>
         <script>
         var highlightLayer;
+        var measureMode = 'none';
         function highlightFeature(e) {
+            if (measureMode !== 'none') {
+                return;
+            }
             highlightLayer = e.target;
 
             if (e.target.feature.geometry.type === 'LineString' || e.target.feature.geometry.type === 'MultiLineString') {
@@ -369,6 +376,13 @@
         var map = L.map('map', {
             zoomControl:false, maxZoom:28, minZoom:1
         }).fitBounds([[49.088541812731144,17.395626909575604],[49.14169300277323,17.45135825447411]]);
+        var originalOpenPopup = map.openPopup;
+        map.openPopup = function(popup, latlng, options) {
+            if (measureMode !== 'none') {
+                return this;
+            }
+            return originalOpenPopup.call(this, popup, latlng, options);
+        };
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/tomchadwin/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -1059,20 +1073,78 @@
         var measureAreaBtn = document.getElementById('measure-area');
         var measureClearBtn = document.getElementById('measure-clear');
         var measureOutput = document.getElementById('measure-output');
-        var measureMode = 'none';
+        measureMode = 'none';
         var measurePoints = [];
         var measureMarkers = [];
         var measureShape = null;
 
+        function setVectorLayerInteractivity(layerGroup, enabled) {
+            if (!layerGroup) {
+                return;
+            }
+            layerGroup.options.interactive = enabled;
+            layerGroup.eachLayer(function(layer) {
+                if (layer.options) {
+                    layer.options.interactive = enabled;
+                }
+                if (layer._path) {
+                    layer._path.style.pointerEvents = enabled ? 'auto' : 'none';
+                }
+            });
+        }
+
+        function setLayerGroupPopupEnabled(layerGroup, enabled) {
+            if (!layerGroup) {
+                return;
+            }
+            layerGroup.eachLayer(function(layer) {
+                if (enabled) {
+                    if (!layer.getPopup || layer.getPopup()) {
+                        return;
+                    }
+                    if (layer._storedMeasurePopup) {
+                        layer.bindPopup(layer._storedMeasurePopup);
+                    }
+                } else {
+                    if (!layer.getPopup) {
+                        return;
+                    }
+                    var popup = layer.getPopup();
+                    if (popup) {
+                        layer._storedMeasurePopup = popup;
+                        layer.unbindPopup();
+                    }
+                }
+            });
+        }
+
         function setMeasureInteractionEnabled(enabled) {
             var overlayPane = map.getPane('overlayPane');
             var markerPane = map.getPane('markerPane');
+            var buildingsPane = map.getPane('pane_Stavebni_Objekty_Jalubi_0');
+            var cadastralPane = map.getPane('pane_JalubiKatastralniUzemi_1');
+            var parcelsPane = map.getPane('pane_Parcely_RUIAN_Vyuziti_2');
             if (overlayPane) {
                 overlayPane.style.pointerEvents = enabled ? '' : 'none';
             }
             if (markerPane) {
                 markerPane.style.pointerEvents = enabled ? '' : 'none';
             }
+            if (buildingsPane) {
+                buildingsPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+            if (cadastralPane) {
+                cadastralPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+            if (parcelsPane) {
+                parcelsPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+            setVectorLayerInteractivity(layer_Stavebni_Objekty_Jalubi_0, enabled);
+            setVectorLayerInteractivity(layer_JalubiKatastralniUzemi_1, enabled);
+            setVectorLayerInteractivity(layer_Parcely_RUIAN_Vyuziti_2, enabled);
+            setLayerGroupPopupEnabled(layer_Stavebni_Objekty_Jalubi_0, enabled);
+            setLayerGroupPopupEnabled(layer_JalubiKatastralniUzemi_1, enabled);
+            setLayerGroupPopupEnabled(layer_Parcely_RUIAN_Vyuziti_2, enabled);
         }
 
         function formatDistance(meters) {
@@ -1266,8 +1338,45 @@
         L.DomEvent.disableClickPropagation(northArrowNode);
 
         var scaleControl = L.control.scale({imperial: false, position: 'bottomleft'}).addTo(map);
-        scaleControl.getContainer().classList.add('fixed-scale-position');
+        function setInitialScaleToOneKm(maxSteps) {
+            var steps = 0;
+            function parseScaleMeters() {
+                var scaleLine = map.getContainer().querySelector('.leaflet-control-scale-line');
+                if (!scaleLine) {
+                    return null;
+                }
+                var text = scaleLine.textContent.trim().replace(',', '.');
+                var kmMatch = text.match(/([\d.]+)\s*km/i);
+                if (kmMatch) {
+                    return parseFloat(kmMatch[1]) * 1000;
+                }
+                var mMatch = text.match(/([\d.]+)\s*m/i);
+                if (mMatch) {
+                    return parseFloat(mMatch[1]);
+                }
+                return null;
+            }
+            function adjustScale() {
+                var meters = parseScaleMeters();
+                if (!meters || steps >= (maxSteps || 8)) {
+                    return;
+                }
+                if (meters > 1150 && map.getZoom() < map.getMaxZoom()) {
+                    map.zoomIn(1, { animate: false });
+                    steps += 1;
+                    setTimeout(adjustScale, 0);
+                    return;
+                }
+                if (meters < 850 && map.getZoom() > map.getMinZoom()) {
+                    map.zoomOut(1, { animate: false });
+                    steps += 1;
+                    setTimeout(adjustScale, 0);
+                }
+            }
+            setTimeout(adjustScale, 50);
+        }
         setBounds();
+        setInitialScaleToOneKm(8);
         </script>        
     </body>
 </html>
