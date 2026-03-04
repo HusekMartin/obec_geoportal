@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="description" content="Interaktivní mapa obce Jalubí: Územní plán.">
@@ -24,51 +24,12 @@
             background: #f3f5f7;
         }
 
-        * {
-            box-sizing: border-box;
-        }
-
         .panel {
             background: rgba(255, 255, 255, 0.96);
             border: 1px solid #d7dde3;
             border-radius: 10px;
             box-shadow: 0 6px 18px rgba(16, 24, 40, 0.15);
             backdrop-filter: blur(2px);
-            transition: box-shadow 0.18s ease, border-color 0.18s ease;
-        }
-
-        .panel:hover {
-            box-shadow: 0 10px 24px rgba(16, 24, 40, 0.18);
-        }
-
-        .base-btn,
-        .search-btn,
-        .measure-btn,
-        .map-link {
-            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-        }
-
-        .base-btn:hover,
-        .search-btn:hover,
-        .measure-btn:hover,
-        .map-link:hover {
-            transform: translateY(-1px);
-        }
-
-        .base-btn:focus-visible,
-        .search-btn:focus-visible,
-        .measure-btn:focus-visible,
-        .map-link:focus-visible,
-        .layer-row input:focus-visible {
-            outline: 2px solid rgba(29, 78, 216, 0.45);
-            outline-offset: 1px;
-        }
-
-        .controls,
-        .legend,
-        .map-links {
-            -webkit-overflow-scrolling: touch;
-            max-width: calc(100vw - 24px);
         }
 
         .controls {
@@ -369,47 +330,6 @@
                 padding: 8px;
             }
         }
-
-        @media (max-width: 600px) {
-            .controls {
-                min-width: 160px;
-                max-width: 170px;
-                max-height: 52vh;
-                overflow: auto;
-                padding: 8px;
-            }
-
-            .legend {
-                min-width: 170px;
-                max-height: 32vh;
-            }
-
-            .map-links {
-                min-width: 132px;
-                padding: 6px;
-            }
-
-            .map-link {
-                font-size: 12px;
-                padding: 7px 8px;
-            }
-
-            .source-strip {
-                left: 6px;
-                right: 6px;
-                bottom: 6px;
-                padding: 6px 8px;
-                font-size: 10px;
-            }
-
-            .leaflet-control-zoom a,
-            .leaflet-touch .leaflet-bar a {
-                width: 38px !important;
-                height: 38px !important;
-                line-height: 38px !important;
-                font-size: 20px !important;
-            }
-        }
         </style>
         <title>Mapa Jalubí - Územní plán</title>
     </head>
@@ -463,9 +383,6 @@
              if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
                  rows[i].parentNode.removeChild(rows[i]);
              }
-         }
-         if (tempDiv.querySelectorAll('tr').length === 0) {
-             return '<table><tr><th scope="row">Atributy</th><td>Bez dostupných atributů</td></tr></table>';
          }
          return tempDiv.innerHTML;
         }
@@ -907,8 +824,8 @@
                 '<div class="section-title">Vrstvy</div>' +
                 '<label class="layer-row"><input type="checkbox" id="toggle-boundary" checked>Katastrální území</label>' +
                 '<label class="layer-row"><input type="checkbox" id="toggle-objects" checked>Stavební objekty</label>' +
-                '<label class="layer-row"><input type="checkbox" id="toggle-parcels" checked>Parcely</label>' +
-                '<div class="section-title">Vyhledávání objektu</div>' +
+                '<label class="layer-row"><input type="checkbox" id="toggle-parcels" checked>Parcely RUIAN - využití</label>' +
+                '<div class="section-title">Vyhledání objektu</div>' +
                 '<div class="search-row">' +
                 '<input type="text" id="search-house-number" class="search-input" placeholder="Číslo popisné (např. 703)">' +
                 '<button id="btn-search-house" class="search-btn">Najít</button>' +
@@ -932,7 +849,7 @@
                 '<a class="map-link" href="../../turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistická mapa</a>' +
                 '<a class="map-link" href="../../srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>' +
                 '<a class="map-link" href="../../kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>' +
-                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Veřejné osvětlení</a>' +
+                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Pouliční osvětlení</a>' +
                 '<a class="map-link" href="../../budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>';
             return div;
         };
@@ -961,7 +878,7 @@
                 '<h3>Legenda</h3>' +
                 '<div class="legend-item"><span class="legend-swatch" style="background: rgba(128,72,190,1.0);" aria-hidden="true"></span>Stavební objekty</div>' +
                 '<div class="legend-item"><img src="legend/JalubiKatastralniUzemi_1.png" alt="Katastrální území">Katastrální území</div>' +
-                '<div class="section-title" style="margin-top:8px;">Parcely</div>' +
+                '<div class="section-title" style="margin-top:8px;">Parcely RUIAN - využití</div>' +
                 '<div class="legend-item"><img src="legend/Parcely_RUIAN_Vyuziti_2_lesn%C3%ADpozemek0.png" alt="lesní pozemek">lesní pozemek</div>' +
                 '<div class="legend-item"><img src="legend/Parcely_RUIAN_Vyuziti_2_orn%C3%A1p%C5%AFda1.png" alt="orná půda">orná půda</div>' +
                 '<div class="legend-item"><img src="legend/Parcely_RUIAN_Vyuziti_2_ostatn%C3%ADplocha2.png" alt="ostatní plocha">ostatní plocha</div>' +
@@ -1147,6 +1064,17 @@
         var measureMarkers = [];
         var measureShape = null;
 
+        function setMeasureInteractionEnabled(enabled) {
+            var overlayPane = map.getPane('overlayPane');
+            var markerPane = map.getPane('markerPane');
+            if (overlayPane) {
+                overlayPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+            if (markerPane) {
+                markerPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+        }
+
         function formatDistance(meters) {
             if (meters >= 1000) {
                 return (meters / 1000).toFixed(meters >= 10000 ? 1 : 2).replace('.', ',') + ' km';
@@ -1213,6 +1141,8 @@
                 measureAreaBtn.textContent = '⬠ Měření polygonu';
                 map.getContainer().style.cursor = '';
             }
+
+            setMeasureInteractionEnabled(measureMode === 'none');
 
             redrawMeasure();
         }
@@ -1318,6 +1248,7 @@
             if (measureMode === 'none') {
                 return;
             }
+            map.closePopup();
             measurePoints.push(event.latlng);
             redrawMeasure();
         });

@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
         <meta name="description" content="Interaktivní mapa obce Jalubí: Turistická mapa.">
@@ -24,51 +24,12 @@
             background: #f3f5f7;
         }
 
-        * {
-            box-sizing: border-box;
-        }
-
         .panel {
             background: rgba(255, 255, 255, 0.96);
             border: 1px solid #d7dde3;
             border-radius: 10px;
             box-shadow: 0 6px 18px rgba(16, 24, 40, 0.15);
             backdrop-filter: blur(2px);
-            transition: box-shadow 0.18s ease, border-color 0.18s ease;
-        }
-
-        .panel:hover {
-            box-shadow: 0 10px 24px rgba(16, 24, 40, 0.18);
-        }
-
-        .base-btn,
-        .search-btn,
-        .measure-btn,
-        .map-link {
-            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-        }
-
-        .base-btn:hover,
-        .search-btn:hover,
-        .measure-btn:hover,
-        .map-link:hover {
-            transform: translateY(-1px);
-        }
-
-        .base-btn:focus-visible,
-        .search-btn:focus-visible,
-        .measure-btn:focus-visible,
-        .map-link:focus-visible,
-        .layer-row input:focus-visible {
-            outline: 2px solid rgba(29, 78, 216, 0.45);
-            outline-offset: 1px;
-        }
-
-        .controls,
-        .legend,
-        .map-links {
-            -webkit-overflow-scrolling: touch;
-            max-width: calc(100vw - 24px);
         }
 
         .controls {
@@ -164,8 +125,8 @@
 
         .legend {
             padding: 12px 14px;
-            min-width: 240px;
-            max-height: 34vh;
+            min-width: 300px;
+            max-height: 55vh;
             overflow: auto;
         }
 
@@ -293,6 +254,49 @@
             background: #1e40af;
         }
 
+        .measure-btn {
+            width: 100%;
+            border: 1px solid #cfd6de;
+            background: #ffffff;
+            color: #1f2937;
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 8px;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .measure-btn:hover {
+            background: #f8fafc;
+            border-color: #9cb3c9;
+        }
+
+        .measure-btn.active {
+            background: #166534;
+            border-color: #166534;
+            color: #ffffff;
+        }
+
+        .measure-info {
+            margin-top: 4px;
+            font-size: 12px;
+            color: #334155;
+            min-height: 16px;
+        }
+
+        .measure-tooltip {
+            background: rgba(255, 255, 255, 0.98);
+            color: #111827;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            font-weight: 700;
+            padding: 3px 6px;
+        }
+
         .north-arrow {
             width: 66px;
             height: 66px;
@@ -333,8 +337,7 @@
             }
 
             .legend {
-                min-width: 200px;
-                max-height: 28vh;
+                min-width: 220px;
             }
 
             .source-strip {
@@ -350,18 +353,6 @@
             .map-links {
                 min-width: 158px;
                 padding: 8px;
-            }
-        }
-
-        @media (max-width: 600px) {
-            .map-links {
-                min-width: 132px;
-                padding: 6px;
-            }
-
-            .map-link {
-                font-size: 12px;
-                padding: 7px 8px;
             }
         }
         </style>
@@ -405,9 +396,6 @@
                     rows[i].parentNode.removeChild(rows[i]);
                 }
             }
-             if (tempDiv.querySelectorAll('tr').length === 0) {
-                 return '<table><tr><th scope="row">Atributy</th><td>Bez dostupných atributů</td></tr></table>';
-             }
             return tempDiv.innerHTML;
         }
 
@@ -690,7 +678,12 @@
                 '<button class="base-btn active" id="btn-osm">🗺️ OpenStreetMap</button>' +
                 '<button class="base-btn" id="btn-ortofoto">📡 Ortofoto (ČÚZK)</button>' +
                 '<div class="section-title">Typy turistických bodů</div>' +
-                rows;
+                rows +
+                '<div class="section-title">Měření</div>' +
+                '<button class="measure-btn" id="measure-distance">📏 Měření vzdálenosti</button>' +
+                '<button class="measure-btn" id="measure-area">⬠ Měření polygonu</button>' +
+                '<button class="measure-btn" id="measure-clear">🧹 Vymazat měření</button>' +
+                '<div class="measure-info" id="measure-output">Měření je vypnuté.</div>';
             return div;
         };
         controls.addTo(map);
@@ -704,7 +697,7 @@
                 '<a class="map-link" href="../../turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistická mapa</a>' +
                 '<a class="map-link" href="../../srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>' +
                 '<a class="map-link" href="../../kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>' +
-                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Veřejné osvětlení</a>' +
+                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Pouliční osvětlení</a>' +
                 '<a class="map-link" href="../../budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>';
             return div;
         };
@@ -839,6 +832,203 @@
             filterCheckboxes[checkboxIndex].addEventListener('change', updateTourTypeFiltersFromUi);
         }
         updateTourTypeCounters();
+
+        var measureDistanceBtn = document.getElementById('measure-distance');
+        var measureAreaBtn = document.getElementById('measure-area');
+        var measureClearBtn = document.getElementById('measure-clear');
+        var measureOutput = document.getElementById('measure-output');
+        var measureMode = 'none';
+        var measurePoints = [];
+        var measureMarkers = [];
+        var measureShape = null;
+
+        function setMeasureInteractionEnabled(enabled) {
+            var overlayPane = map.getPane('overlayPane');
+            var markerPane = map.getPane('markerPane');
+            if (overlayPane) {
+                overlayPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+            if (markerPane) {
+                markerPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+        }
+
+        function formatDistance(meters) {
+            if (meters >= 1000) {
+                return (meters / 1000).toFixed(meters >= 10000 ? 1 : 2).replace('.', ',') + ' km';
+            }
+            return Math.round(meters) + ' m';
+        }
+
+        function totalDistance(points) {
+            var meters = 0;
+            for (var i = 1; i < points.length; i++) {
+                meters += map.distance(points[i - 1], points[i]);
+            }
+            return meters;
+        }
+
+        function polygonAreaSquareMeters(points) {
+            if (points.length < 3) {
+                return 0;
+            }
+            var earthRadius = 6378137;
+            var sum = 0;
+            for (var i = 0; i < points.length; i++) {
+                var p1 = points[i];
+                var p2 = points[(i + 1) % points.length];
+                var lon1 = p1.lng * Math.PI / 180;
+                var lon2 = p2.lng * Math.PI / 180;
+                var lat1 = p1.lat * Math.PI / 180;
+                var lat2 = p2.lat * Math.PI / 180;
+                sum += (lon2 - lon1) * (2 + Math.sin(lat1) + Math.sin(lat2));
+            }
+            return Math.abs(sum * earthRadius * earthRadius / 2);
+        }
+
+        function formatArea(areaM2) {
+            if (areaM2 >= 1000000) {
+                return (areaM2 / 1000000).toFixed(areaM2 >= 10000000 ? 1 : 2).replace('.', ',') + ' km²';
+            }
+            if (areaM2 >= 10000) {
+                return (areaM2 / 10000).toFixed(areaM2 >= 100000 ? 1 : 2).replace('.', ',') + ' ha';
+            }
+            return Math.round(areaM2) + ' m²';
+        }
+
+        function setMeasureMode(nextMode) {
+            if (measureMode === nextMode) {
+                measureMode = 'none';
+            } else {
+                measureMode = nextMode;
+            }
+
+            measureDistanceBtn.classList.toggle('active', measureMode === 'distance');
+            measureAreaBtn.classList.toggle('active', measureMode === 'area');
+
+            if (measureMode === 'distance') {
+                measureDistanceBtn.textContent = '📏 Vzdálenost (zapnuto)';
+                measureAreaBtn.textContent = '⬠ Měření polygonu';
+                map.getContainer().style.cursor = 'crosshair';
+            } else if (measureMode === 'area') {
+                measureDistanceBtn.textContent = '📏 Měření vzdálenosti';
+                measureAreaBtn.textContent = '⬠ Polygon (zapnuto)';
+                map.getContainer().style.cursor = 'crosshair';
+            } else {
+                measureDistanceBtn.textContent = '📏 Měření vzdálenosti';
+                measureAreaBtn.textContent = '⬠ Měření polygonu';
+                map.getContainer().style.cursor = '';
+            }
+
+            setMeasureInteractionEnabled(measureMode === 'none');
+            redrawMeasure();
+        }
+
+        function clearMeasureLayers() {
+            if (measureShape) {
+                map.removeLayer(measureShape);
+                measureShape = null;
+            }
+            measureMarkers.forEach(function(marker) {
+                map.removeLayer(marker);
+            });
+            measureMarkers = [];
+        }
+
+        function redrawMeasure() {
+            clearMeasureLayers();
+
+            if (measurePoints.length > 0) {
+                if (measureMode === 'area' && measurePoints.length >= 3) {
+                    measureShape = L.polygon(measurePoints, {
+                        color: '#0f766e',
+                        weight: 2,
+                        opacity: 0.95,
+                        fillColor: '#0f766e',
+                        fillOpacity: 0.2
+                    }).addTo(map);
+                } else {
+                    measureShape = L.polyline(measurePoints, {
+                        color: '#0f766e',
+                        weight: 3,
+                        opacity: 0.95,
+                        dashArray: '8,6'
+                    }).addTo(map);
+                }
+
+                measurePoints.forEach(function(point) {
+                    var marker = L.circleMarker(point, {
+                        radius: 4,
+                        color: '#0f766e',
+                        weight: 2,
+                        fillColor: '#ffffff',
+                        fillOpacity: 1
+                    }).addTo(map);
+                    measureMarkers.push(marker);
+                });
+            }
+
+            if (measureMode === 'area') {
+                if (measurePoints.length >= 3 && measureMarkers.length > 0) {
+                    var area = polygonAreaSquareMeters(measurePoints);
+                    var areaLastMarker = measureMarkers[measureMarkers.length - 1];
+                    areaLastMarker.bindTooltip('Plocha: ' + formatArea(area), {
+                        permanent: true,
+                        direction: 'top',
+                        offset: [0, -8],
+                        className: 'measure-tooltip'
+                    }).openTooltip();
+                    measureOutput.textContent = 'Plocha: ' + formatArea(area) + ' (kliknutím přidáš další vrchol)';
+                } else if (measurePoints.length === 2) {
+                    measureOutput.textContent = 'Vlož ještě alespoň 1 vrchol pro výpočet plochy.';
+                } else if (measurePoints.length === 1) {
+                    measureOutput.textContent = 'První vrchol vložen, klikni na další vrchol.';
+                } else {
+                    measureOutput.textContent = 'Polygon měření zapnut. Klikni do mapy pro první vrchol.';
+                }
+            } else if (measureMode === 'distance') {
+                if (measurePoints.length >= 2 && measureMarkers.length > 0) {
+                    var dist = totalDistance(measurePoints);
+                    var lastMarker = measureMarkers[measureMarkers.length - 1];
+                    lastMarker.bindTooltip('Vzdálenost: ' + formatDistance(dist), {
+                        permanent: true,
+                        direction: 'top',
+                        offset: [0, -8],
+                        className: 'measure-tooltip'
+                    }).openTooltip();
+                    measureOutput.textContent = 'Celkem: ' + formatDistance(dist) + ' (kliknutím přidáš další bod)';
+                } else if (measurePoints.length === 1) {
+                    measureOutput.textContent = 'První bod vložen, klikni na druhý bod.';
+                } else {
+                    measureOutput.textContent = 'Měření vzdálenosti zapnuto. Klikni do mapy pro první bod.';
+                }
+            } else {
+                measureOutput.textContent = 'Měření je vypnuté.';
+            }
+        }
+
+        measureDistanceBtn.addEventListener('click', function() {
+            setMeasureMode('distance');
+        });
+
+        measureAreaBtn.addEventListener('click', function() {
+            setMeasureMode('area');
+        });
+
+        measureClearBtn.addEventListener('click', function() {
+            measurePoints = [];
+            clearMeasureLayers();
+            redrawMeasure();
+        });
+
+        map.on('click', function(event) {
+            if (measureMode === 'none') {
+                return;
+            }
+            map.closePopup();
+            measurePoints.push(event.latlng);
+            redrawMeasure();
+        });
 
         var controlNode = document.querySelector('.controls');
         var legendNode = document.querySelector('.legend');

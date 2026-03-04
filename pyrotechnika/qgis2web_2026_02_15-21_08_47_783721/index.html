@@ -27,51 +27,12 @@
             background: #f3f5f7;
         }
 
-        * {
-            box-sizing: border-box;
-        }
-
         .panel {
             background: rgba(255, 255, 255, 0.96);
             border: 1px solid #d7dde3;
             border-radius: 10px;
             box-shadow: 0 6px 18px rgba(16, 24, 40, 0.15);
             backdrop-filter: blur(2px);
-            transition: box-shadow 0.18s ease, border-color 0.18s ease;
-        }
-
-        .panel:hover {
-            box-shadow: 0 10px 24px rgba(16, 24, 40, 0.18);
-        }
-
-        .base-btn,
-        .search-btn,
-        .measure-btn,
-        .map-link {
-            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
-        }
-
-        .base-btn:hover,
-        .search-btn:hover,
-        .measure-btn:hover,
-        .map-link:hover {
-            transform: translateY(-1px);
-        }
-
-        .base-btn:focus-visible,
-        .search-btn:focus-visible,
-        .measure-btn:focus-visible,
-        .map-link:focus-visible,
-        .layer-row input:focus-visible {
-            outline: 2px solid rgba(29, 78, 216, 0.45);
-            outline-offset: 1px;
-        }
-
-        .controls,
-        .legend,
-        .map-links {
-            -webkit-overflow-scrolling: touch;
-            max-width: calc(100vw - 24px);
         }
 
         .controls {
@@ -516,8 +477,8 @@
                 '<button class="base-btn active" id="btn-osm">🗺️ OpenStreetMap</button>' +
                 '<button class="base-btn" id="btn-ortofoto">📡 Ortofoto (ČÚZK)</button>' +
                 '<div class="section-title">Vrstvy</div>' +
-                '<label class="layer-row"><input type="checkbox" id="toggle-boundary" checked>Hranice katastrálního území</label>' +
-                '<label class="layer-row"><input type="checkbox" id="toggle-risk" checked>Zóny pyrotechnického rizika</label>' +
+                '<label class="layer-row"><input type="checkbox" id="toggle-boundary" checked>Hranice katastru</label>' +
+                '<label class="layer-row"><input type="checkbox" id="toggle-risk" checked>Zóny nebezpečí</label>' +
                 '<div class="section-title">Měření</div>' +
                 '<button class="measure-btn" id="measure-distance">📏 Měření vzdálenosti</button>' +
                 '<button class="measure-btn" id="measure-area">⬠ Měření polygonu</button>' +
@@ -536,7 +497,7 @@
                 '<a class="map-link" href="../../turistika/qgis2web_2026_02_20-16_28_56_434155/index.html" target="_blank" rel="noopener noreferrer">Turistická mapa</a>' +
                 '<a class="map-link" href="../../srazky/qgis2web_2026_02_16-10_58_05_990421/index.html" target="_blank" rel="noopener noreferrer">Srážky</a>' +
                 '<a class="map-link" href="../../kanaly/qgis2web_2026_02_20-15_39_55_900575/index.html" target="_blank" rel="noopener noreferrer">Kanalizace</a>' +
-                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Veřejné osvětlení</a>' +
+                '<a class="map-link" href="../../osvetleni/qgis2web_2026_02_20-14_17_54_593346/index.html" target="_blank" rel="noopener noreferrer">Pouliční osvětlení</a>' +
                 '<a class="map-link" href="../../budouci_potencial/qgis2web_2026_02_20-17_38_15_970994/index.html" target="_blank" rel="noopener noreferrer">Budoucí potenciál</a>';
             return div;
         };
@@ -624,6 +585,17 @@
         var measureMarkers = [];
         var measureShape = null;
 
+        function setMeasureInteractionEnabled(enabled) {
+            var overlayPane = map.getPane('overlayPane');
+            var markerPane = map.getPane('markerPane');
+            if (overlayPane) {
+                overlayPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+            if (markerPane) {
+                markerPane.style.pointerEvents = enabled ? '' : 'none';
+            }
+        }
+
         function formatDistance(meters) {
             if (meters >= 1000) {
                 return (meters / 1000).toFixed(meters >= 10000 ? 1 : 2).replace('.', ',') + ' km';
@@ -690,6 +662,8 @@
                 measureAreaBtn.textContent = '⬠ Měření polygonu';
                 map.getContainer().style.cursor = '';
             }
+
+            setMeasureInteractionEnabled(measureMode === 'none');
 
             redrawMeasure();
         }
@@ -795,6 +769,7 @@
             if (measureMode === 'none') {
                 return;
             }
+            map.closePopup();
             measurePoints.push(event.latlng);
             redrawMeasure();
         });
