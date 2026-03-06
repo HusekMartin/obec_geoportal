@@ -418,6 +418,14 @@
                 popup._contentNode.classList.remove('media');
             }
         }
+
+        function buildPopupRow(feature, key, label) {
+            var value = feature.properties[key];
+            return '<tr><th scope="row">' + label + '</th><td class="visible-with-data" id="' + key + '">' +
+                (value !== null ? autolinker.link(String(value).replace(/'/g, '\'').toLocaleString()) : '') +
+                '</td></tr>';
+        }
+
         var zoomControl = L.control.zoom({
             position: 'topleft'
         }).addTo(map);
@@ -476,56 +484,26 @@
         bounds_group.addLayer(layer_JalubiKatastralniUzemi_0);
         map.addLayer(layer_JalubiKatastralniUzemi_0);
         function pop_PotencialAtraktivita_1(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['objectid'] !== null ? autolinker.link(String(feature.properties['objectid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Jednoznač'] !== null ? autolinker.link(String(feature.properties['Jednoznač']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Kmenové p'] !== null ? autolinker.link(String(feature.properties['Kmenové p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Poddělen�'] !== null ? autolinker.link(String(feature.properties['Poddělen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Výměra p'] !== null ? autolinker.link(String(feature.properties['Výměra p']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Způsob vy'] !== null ? autolinker.link(String(feature.properties['Způsob vy']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Rozlišen�'] !== null ? autolinker.link(String(feature.properties['Rozlišen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Kód druhu'] !== null ? autolinker.link(String(feature.properties['Kód druhu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Nadřazen�'] !== null ? autolinker.link(String(feature.properties['Nadřazen�']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Začátek'] !== null ? autolinker.link(String(feature.properties['Začátek']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Konec plat'] !== null ? autolinker.link(String(feature.properties['Konec plat']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID transak'] !== null ? autolinker.link(String(feature.properties['ID transak']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID řízen'] !== null ? autolinker.link(String(feature.properties['ID řízen']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Číslo pa'] !== null ? autolinker.link(String(feature.properties['Číslo pa']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Zdroj geom'] !== null ? autolinker.link(String(feature.properties['Zdroj geom']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['st_area(sh'] !== null ? autolinker.link(String(feature.properties['st_area(sh']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
+            var popupFields = [
+                { key: 'Jednoznač', label: 'Jednoznačný identifikátor parcely' },
+                { key: 'Příznak', label: 'Příznak nesprávnosti' },
+                { key: 'Kmenové p', label: 'Kmenové parcelní číslo' },
+                { key: 'Poddělen�', label: 'Poddělení čísla parcely' },
+                { key: 'Výměra p', label: 'Výměra parcely' },
+                { key: 'Způsob vy', label: 'Způsob využití pozemku' },
+                { key: 'Rozlišen�', label: 'Rozlišení druhu číslování parcely' },
+                { key: 'Kód druhu', label: 'Kód druhu pozemku' },
+                { key: 'Nadřazen�', label: 'Nadřazené katastrální území' },
+                { key: 'Začátek', label: 'Začátek platnosti' },
+                { key: 'Konec plat', label: 'Konec platnosti' },
+                { key: 'ID transak', label: 'ID transakce v RÚIAN' },
+                { key: 'ID řízen', label: 'ID řízení v ISKN' },
+                { key: 'Číslo pa', label: 'Číslo parcely' },
+                { key: 'Zdroj geom', label: 'Zdroj geometrie' }
+            ];
+            var popupContent = '<table>' + popupFields.map(function(field) {
+                return buildPopupRow(feature, field.key, field.label);
+            }).join('') + '</table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
 			layer.on('popupopen', function(e) {
 				addClassToPopupIfMedia(content, e.popup);
@@ -625,89 +603,37 @@
         bounds_group.addLayer(layer_PotencialAtraktivita_1);
         map.addLayer(layer_PotencialAtraktivita_1);
         function pop_Stavebni_Objekty_Jalubi_2(feature, layer) {
-            var popupContent = '<table>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['objectid'] !== null ? autolinker.link(String(feature.properties['objectid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Kód stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Kód stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Příznak nesprávnosti'] !== null ? autolinker.link(String(feature.properties['Příznak nesprávnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Seznam čísel domovních'] !== null ? autolinker.link(String(feature.properties['Seznam čísel domovních']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Identifikační parcela'] !== null ? autolinker.link(String(feature.properties['Identifikační parcela']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Typ stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Typ stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Způsob využití'] !== null ? autolinker.link(String(feature.properties['Způsob využití']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Nadřazená část obce'] !== null ? autolinker.link(String(feature.properties['Nadřazená část obce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Nadřazený MOMC'] !== null ? autolinker.link(String(feature.properties['Nadřazený MOMC']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Začátek platnosti'] !== null ? autolinker.link(String(feature.properties['Začátek platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Konec platnosti'] !== null ? autolinker.link(String(feature.properties['Konec platnosti']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID transakce v RÚIAN'] !== null ? autolinker.link(String(feature.properties['ID transakce v RÚIAN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID návrhu změny v ISÚI'] !== null ? autolinker.link(String(feature.properties['ID návrhu změny v ISÚI']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['ID budovy v ISKN'] !== null ? autolinker.link(String(feature.properties['ID budovy v ISKN']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Datum dokončení stavebního objektu'] !== null ? autolinker.link(String(feature.properties['Datum dokončení stavebního objektu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Druh svislé nosné konstrukce'] !== null ? autolinker.link(String(feature.properties['Druh svislé nosné konstrukce']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Obestavěný prostor v m3'] !== null ? autolinker.link(String(feature.properties['Obestavěný prostor v m3']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Počet bytů u stavebního objektu s byty'] !== null ? autolinker.link(String(feature.properties['Počet bytů u stavebního objektu s byty']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Počet nadzemních a podzemních podlaží'] !== null ? autolinker.link(String(feature.properties['Počet nadzemních a podzemních podlaží']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Podlahová plocha v m2'] !== null ? autolinker.link(String(feature.properties['Podlahová plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Připojení na kanalizační síť'] !== null ? autolinker.link(String(feature.properties['Připojení na kanalizační síť']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Připojení na rozvod plynu'] !== null ? autolinker.link(String(feature.properties['Připojení na rozvod plynu']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Připojení na vodovod'] !== null ? autolinker.link(String(feature.properties['Připojení na vodovod']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Vybavení výtahem'] !== null ? autolinker.link(String(feature.properties['Vybavení výtahem']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Zastavěná plocha v m2'] !== null ? autolinker.link(String(feature.properties['Zastavěná plocha v m2']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Způsob vytápění'] !== null ? autolinker.link(String(feature.properties['Způsob vytápění']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                    <tr>\
-                        <td colspan="2">' + (feature.properties['Zdroj geometrie'] !== null ? autolinker.link(String(feature.properties['Zdroj geometrie']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
-                    </tr>\
-                </table>';
+            var popupFields = [
+                'Kód stavebního objektu',
+                'Příznak nesprávnosti',
+                'Seznam čísel domovních',
+                'Identifikační parcela',
+                'Typ stavebního objektu',
+                'Způsob využití',
+                'Nadřazená část obce',
+                'Nadřazený MOMC',
+                'Začátek platnosti',
+                'Konec platnosti',
+                'ID transakce v RÚIAN',
+                'ID návrhu změny v ISÚI',
+                'ID budovy v ISKN',
+                'Datum dokončení stavebního objektu',
+                'Druh svislé nosné konstrukce',
+                'Obestavěný prostor v m3',
+                'Počet bytů u stavebního objektu s byty',
+                'Počet nadzemních a podzemních podlaží',
+                'Podlahová plocha v m2',
+                'Připojení na kanalizační síť',
+                'Připojení na rozvod plynu',
+                'Připojení na vodovod',
+                'Vybavení výtahem',
+                'Zastavěná plocha v m2',
+                'Způsob vytápění',
+                'Zdroj geometrie'
+            ];
+            var popupContent = '<table>' + popupFields.map(function(fieldName) {
+                return buildPopupRow(feature, fieldName, fieldName);
+            }).join('') + '</table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
 			layer.on('popupopen', function(e) {
 				addClassToPopupIfMedia(content, e.popup);
